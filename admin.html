@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+<meta name="theme-color" content="#0d0b07"/>
+<link rel="icon" type="image/png" href="https://i.ibb.co/Fqy571X9/img-kuzbix-icon-full.png"/>
+<title>Kuzbix Admin Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={theme:{extend:{fontFamily:{sans:['Plus Jakarta Sans','system-ui','sans-serif']}}}};</script>
+<style>
+  *{-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+  html,body{background:#050403;overflow-x:hidden;color:#f6f4ee}
+  .tnum{font-variant-numeric:tabular-nums}
+  .app-shell{background:radial-gradient(ellipse 95% 28% at 50% -4%,rgba(212,163,40,.18),transparent 65%),linear-gradient(180deg,#13110b,#0b0a07 38%,#090805)}
+  .hero-card{background:radial-gradient(circle at 90% 10%,rgba(244,200,66,.16),transparent 48%),linear-gradient(150deg,#201b0f,#14110a 60%,#0f0d08);border:1px solid rgba(244,200,66,.28);box-shadow:0 14px 32px -12px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,238,173,.14)}
+  .card{background:linear-gradient(180deg,rgba(26,23,16,.94),rgba(17,15,10,.96));border:1px solid rgba(255,255,255,.075);box-shadow:0 8px 22px -12px rgba(0,0,0,.68)}
+  .card-gold{background:linear-gradient(160deg,rgba(33,27,14,.92),rgba(18,15,10,.96));border:1px solid rgba(244,200,66,.24)}
+  .gold-text{background:linear-gradient(180deg,#fff3b8,#f4c842 52%,#cb8f12);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .gold-btn{background:linear-gradient(180deg,#f8d868,#dea41c);color:#141006;box-shadow:inset 0 1px 0 rgba(255,255,255,.42),0 6px 16px -6px rgba(244,200,66,.42);transition:transform .14s,opacity .14s}
+  .gold-btn:active{transform:scale(.97)}
+  .gold-btn:disabled,button:disabled{opacity:.48}
+  .glass-btn{background:rgba(255,255,255,.045);border:1px solid rgba(244,200,66,.24);transition:transform .14s,background .14s,opacity .14s}
+  .glass-btn:active{transform:scale(.94);background:rgba(244,200,66,.12)}
+  .inp{width:100%;height:42px;border-radius:12px;background:#12100a;border:1px solid rgba(255,255,255,.1);padding:0 12px;font-size:12.5px;font-weight:500;color:#f6f4ee;outline:none;transition:border-color .16s,box-shadow .16s}
+  .inp::placeholder{color:#787162}
+  .inp:focus{border-color:rgba(244,200,66,.7);box-shadow:0 0 0 3px rgba(244,200,66,.11);background:#17140d}
+  textarea.inp{height:68px;padding:10px 12px;resize:vertical}
+  .pill{background:#15120c;border:1px solid rgba(255,255,255,.07);color:#aba390;font-weight:600;transition:all .15s}
+  .pill.active{background:linear-gradient(180deg,#fce277,#efb92b);border-color:#f8d868;color:#141006;font-weight:700;box-shadow:0 4px 12px -4px rgba(244,200,66,.4)}
+  .toggle{position:relative;width:44px;height:24px;border-radius:999px;background:#2a251a;border:1px solid rgba(255,255,255,.08);transition:.2s;flex-shrink:0}
+  .toggle.on{background:linear-gradient(90deg,#18b464,#27da7c);border-color:rgba(39,218,124,.5)}
+  .toggle::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.35);transition:.2s}
+  .toggle.on::after{transform:translateX(20px)}
+  .admin-nav{background:rgba(16,14,10,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid rgba(255,255,255,.08);box-shadow:0 -10px 28px rgba(0,0,0,.58)}
+  .nav-btn{position:relative;color:#8c8577;transition:color .16s}
+  .nav-btn .np{width:38px;height:26px;border-radius:99px;display:flex;align-items:center;justify-content:center;transition:background .18s}
+  .nav-btn.active{color:#f6ce4a}
+  .nav-btn.active .np{background:rgba(244,200,66,.15)}
+  .sheet-bg{background:linear-gradient(180deg,#221d12,#15120b);border-top:1px solid rgba(244,200,66,.26)}
+  .dialog-bg{background:linear-gradient(180deg,#221d12,#15120b);border:1px solid rgba(244,200,66,.28);box-shadow:0 24px 56px rgba(0,0,0,.8)}
+  .handle{width:38px;height:4px;border-radius:99px;background:rgba(255,255,255,.18);margin:0 auto 12px}
+  .load-bar{width:130px;height:3px;border-radius:99px;background:rgba(244,200,66,.16);overflow:hidden}
+  .load-bar i{display:block;width:45%;height:100%;background:linear-gradient(90deg,transparent,#fff0a8,#f4c842,transparent);animation:barS 1.2s infinite}
+  @keyframes barS{0%{transform:translateX(-120%)}100%{transform:translateX(260%)}}
+  .safe-b{padding-bottom:calc(env(safe-area-inset-bottom) + 9px)}
+  .safe-pb{padding-bottom:calc(env(safe-area-inset-bottom) + 84px)}
+  .fade-in{animation:fi .2s ease-out}
+  @keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+  .sec-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.9px;color:#9d9583;margin-bottom:4px;display:block}
+</style>
+</head>
+<body class="font-sans flex justify-center min-h-screen antialiased">
+<main class="app-shell relative w-full max-w-[520px] min-h-[100dvh] flex flex-col shadow-[0_0_60px_rgba(0,0,0,.8)]">
+
+<!-- LOADER -->
+<div id="loader" class="flex flex-col items-center justify-center min-h-[100dvh] gap-4">
+  <img src="https://i.ibb.co/Fqy571X9/img-kuzbix-icon-full.png" alt="Kuzbix" decoding="async" class="w-[74px] h-[74px] rounded-[22px] object-cover border-2 border-[#f4c842]/55 shadow-[0_10px_28px_rgba(244,200,66,.22)]"/>
+  <div class="text-[12px] font-extrabold tracking-[2.2px] gold-text uppercase">Kuzbix Admin</div>
+  <div class="load-bar"><i></i></div>
+</div>
+
+<!-- LOGIN -->
+<section id="loginView" class="hidden flex-col justify-center min-h-[100dvh] px-6">
+  <div class="hero-card rounded-[24px] p-6">
+    <div class="text-center mb-6">
+      <img src="https://i.ibb.co/Fqy571X9/img-kuzbix-icon-full.png" alt="Kuzbix" decoding="async" class="w-[70px] h-[70px] mx-auto rounded-[20px] border-2 border-[#f4c842]/55 mb-3 shadow-lg"/>
+      <h1 class="text-[22px] font-extrabold gold-text">Admin Console</h1>
+      <p class="text-[11.5px] text-[#a8a08e] mt-0.5">Authorized Administrators Only</p>
+    </div>
+    <form id="adminLoginForm" class="flex flex-col gap-3">
+      <input id="adminEmail" type="email" autocomplete="email" required placeholder="Admin email address" class="inp h-[46px]"/>
+      <input id="adminPass" type="password" autocomplete="current-password" required placeholder="Password" class="inp h-[46px]"/>
+      <button id="adminLoginBtn" type="submit" class="gold-btn h-[48px] rounded-[13px] text-[14px] font-extrabold mt-1">Sign In to Console</button>
+    </form>
+  </div>
+</section>
+
+<!-- APP -->
+<div id="adminApp" class="hidden flex-col min-h-[100dvh]">
+  <header class="sticky top-0 z-30 bg-[#12100a]/92 backdrop-blur-lg border-b border-white/[0.07] px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <img src="https://i.ibb.co/Fqy571X9/img-kuzbix-icon-full.png" alt="" decoding="async" class="w-9 h-9 rounded-[11px] border border-[#f4c842]/45"/>
+      <div>
+        <h1 class="text-[15.5px] font-extrabold gold-text leading-tight">Kuzbix Admin</h1>
+        <div id="headerVer" class="text-[10px] font-semibold text-[#9e9686]">Config v6 · Optimized</div>
+      </div>
+    </div>
+    <div class="flex gap-2">
+      <button id="refreshTabBtn" aria-label="Refresh" class="glass-btn w-9 h-9 rounded-[11px] flex items-center justify-center text-[#f4c842]">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+      </button>
+      <button id="adminLogoutBtn" aria-label="Logout" class="h-9 px-3 rounded-[11px] bg-[#2a1315] border border-[#ef4444]/35 text-[#fca5a5] text-[11px] font-bold flex items-center gap-1.5">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Exit
+      </button>
+    </div>
+  </header>
+
+  <div class="flex-1 px-4 pt-4 safe-pb">
+    <!-- 1. DASHBOARD -->
+    <section id="tab-dash" class="tab-view fade-in flex flex-col gap-3">
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="hero-card rounded-[18px] p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[#aba081]">Users</span>
+            <span class="w-7 h-7 rounded-[9px] bg-[#f4c842]/15 text-[#f4c842] flex items-center justify-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span>
+          </div>
+          <div id="statUsers" class="tnum text-[26px] font-extrabold text-[#f4c842] leading-none">—</div>
+          <div class="text-[10px] text-[#948c7a] mt-1">Loaded / Total</div>
+        </div>
+        <div class="card rounded-[18px] p-4 border-[#fb923c]/25">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[#aba081]">Pending</span>
+            <span class="w-7 h-7 rounded-[9px] bg-[#fb923c]/15 text-[#fb923c] flex items-center justify-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+          </div>
+          <div id="statPending" class="tnum text-[26px] font-extrabold text-[#fb923c] leading-none">0</div>
+          <div class="text-[10px] text-[#948c7a] mt-1">Payout queue</div>
+        </div>
+        <div class="card rounded-[18px] p-4 border-[#22d37b]/25">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[#aba081]">Approved</span>
+            <span class="w-7 h-7 rounded-[9px] bg-[#22d37b]/15 text-[#22d37b] flex items-center justify-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg></span>
+          </div>
+          <div id="statApprovedPkr" class="tnum text-[23px] font-extrabold text-[#22d37b] leading-none">0</div>
+          <div class="text-[10px] text-[#948c7a] mt-1">Total paid (PKR)</div>
+        </div>
+        <div class="card rounded-[18px] p-4 border-[#38bdf8]/25">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[#aba081]">Reviews</span>
+            <span class="w-7 h-7 rounded-[9px] bg-[#38bdf8]/15 text-[#7dd3fc] flex items-center justify-center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+          </div>
+          <div id="statReviews" class="tnum text-[26px] font-extrabold text-[#7dd3fc] leading-none">0</div>
+          <div class="text-[10px] text-[#948c7a] mt-1">Pending only</div>
+        </div>
+      </div>
+
+      <div class="card-gold rounded-[16px] px-4 py-3 flex items-center justify-between gap-2 text-[11.5px]">
+        <span class="text-[#c8c0ac]">Min WD: <strong class="text-[#f4c842]">500 PKR</strong> · Avg spin: <strong class="text-[#22d37b]">~0.60</strong></span>
+        <button id="scanStatsBtn" class="gold-btn px-3 py-1.5 rounded-[10px] text-[10.5px] font-extrabold shrink-0">Scan Exact</button>
+      </div>
+
+      <div class="card rounded-[18px] p-4 flex flex-col gap-3">
+        <h2 class="text-[13.5px] font-bold text-white flex items-center gap-2">
+          <svg class="text-[#f4c842]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Quick System Controls
+        </h2>
+        <div class="flex justify-between items-center"><div><div class="text-[12.5px] font-semibold text-white">Maintenance Mode</div><div class="text-[10.5px] text-[#948c7a]">Lock app during updates</div></div><button id="quickMaintToggle" class="toggle"></button></div>
+        <div class="h-px bg-white/[0.06]"></div>
+        <div class="flex justify-between items-center"><div><div class="text-[12.5px] font-semibold text-white">Withdrawals Enabled</div><div class="text-[10.5px] text-[#948c7a]">Allow user payout requests</div></div><button id="quickWithdrawToggle" class="toggle on"></button></div>
+        <div class="h-px bg-white/[0.06]"></div>
+        <div class="flex justify-between items-center"><div><div class="text-[12.5px] font-semibold text-white">Sign-up Bonus</div><div class="text-[10.5px] text-[#948c7a]">Award bonus to new devices</div></div><button id="quickBonusToggle" class="toggle on"></button></div>
+      </div>
+    </section>
+
+    <!-- 2. PAYOUTS -->
+    <section id="tab-payouts" class="tab-view fade-in hidden flex-col gap-3">
+      <div class="grid grid-cols-4 gap-1.5">
+        <button data-pfilter="Pending" class="pill active h-9 rounded-[11px] text-[11px]">Pending</button>
+        <button data-pfilter="Completed" class="pill h-9 rounded-[11px] text-[11px]">Approved</button>
+        <button data-pfilter="Rejected" class="pill h-9 rounded-[11px] text-[11px]">Rejected</button>
+        <button data-pfilter="All" class="pill h-9 rounded-[11px] text-[11px]">History</button>
+      </div>
+      <div class="text-[11px] text-[#9e9686] flex justify-between items-center px-1">
+        <span id="payoutHintText">Pending queue · PRO first</span>
+        <button id="syncLegacyPendingBtn" class="text-[#f4c842] font-bold underline">Migrate Legacy</button>
+      </div>
+      <div id="payoutsList" class="flex flex-col gap-2.5"></div>
+    </section>
+
+    <!-- 3. REVIEWS -->
+    <section id="tab-reviews" class="tab-view fade-in hidden flex-col gap-3">
+      <div class="grid grid-cols-3 gap-2">
+        <button data-rfilter="ads" class="pill active h-9 rounded-[11px] text-[11.5px]">Ads (<span id="cntAds">0</span>)</button>
+        <button data-rfilter="pro" class="pill h-9 rounded-[11px] text-[11.5px]">Pro (<span id="cntPro">0</span>)</button>
+        <button data-rfilter="viral" class="pill h-9 rounded-[11px] text-[11.5px]">Viral (<span id="cntViral">0</span>)</button>
+      </div>
+      <div class="flex justify-between items-center text-[11px] text-[#9e9686] px-1">
+        <span id="reviewModeHint">Showing Pending only (low bandwidth)</span>
+        <button id="toggleRevHistBtn" class="text-[#f4c842] font-bold underline">Load Recent (30)</button>
+      </div>
+      <div id="reviewsList" class="flex flex-col gap-2.5"></div>
+    </section>
+
+    <!-- 4. USERS -->
+    <section id="tab-users" class="tab-view fade-in hidden flex-col gap-3">
+      <div class="flex gap-2">
+        <input id="userSearchInput" type="search" placeholder="Username, email, or 8-digit code..." class="inp flex-1"/>
+        <button id="userDbSearchBtn" class="gold-btn px-4 rounded-[12px] text-[12px] font-extrabold shrink-0">Find</button>
+      </div>
+      <div class="flex justify-between items-center text-[11px] text-[#9e9686] px-1">
+        <span id="usersHintText">Latest 50 users</span>
+        <button id="userLoadAllBtn" class="text-[#f4c842] font-bold underline">Load All Users</button>
+      </div>
+      <div id="usersList" class="flex flex-col gap-2"></div>
+    </section>
+
+    <!-- 5. OFFERS, BANNERS & LEADERBOARD -->
+    <section id="tab-tasks" class="tab-view fade-in hidden flex-col gap-3">
+      <div class="card-gold rounded-[18px] p-4 flex flex-col gap-2.5">
+        <div class="flex justify-between items-center">
+          <h2 class="text-[13.5px] font-bold text-[#ffe899]">Weekly Top 5 Leaderboard</h2>
+          <button id="autoLbBtn" class="gold-btn px-3 py-1.5 rounded-[10px] text-[10.5px] font-extrabold">Auto-Build Top 5</button>
+        </div>
+        <div id="adminLbList" class="text-[12px] text-[#d8d2c2] flex flex-col gap-1.5"></div>
+      </div>
+
+      <form id="addSponsorForm" class="card rounded-[18px] p-4 flex flex-col gap-2.5">
+        <h2 class="text-[13.5px] font-bold text-[#22d37b]">Add Sponsor Offer</h2>
+        <input id="spTitle" required maxlength="40" class="inp" placeholder="Offer title (e.g. Subscribe YouTube)"/>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="spReward" type="number" step="0.5" min="0.5" max="100" required class="inp" placeholder="Reward (PKR)"/>
+          <input id="spUrl" type="url" required class="inp" placeholder="https://..."/>
+        </div>
+        <button id="addSponsorBtn" type="submit" class="gold-btn h-[42px] rounded-[12px] text-[12.5px] font-extrabold">Publish Offer</button>
+      </form>
+      <div id="adminSponsorList" class="flex flex-col gap-2"></div>
+
+      <div class="card rounded-[18px] p-4 flex flex-col gap-2">
+        <h2 class="text-[13.5px] font-bold text-[#ffe899] mb-1">Home Banners &amp; Action Links</h2>
+        <input id="cfgBanner1" type="url" class="inp" placeholder="Banner 1 Image URL"/><input id="cfgBLink1" type="url" class="inp" placeholder="Link 1 (blank = Spin)"/>
+        <input id="cfgBanner2" type="url" class="inp" placeholder="Banner 2 Image URL"/><input id="cfgBLink2" type="url" class="inp" placeholder="Link 2 (blank = Team)"/>
+        <input id="cfgBanner3" type="url" class="inp" placeholder="Banner 3 Image URL"/><input id="cfgBLink3" type="url" class="inp" placeholder="Link 3 (blank = WA Channel)"/>
+        <input id="cfgBanner4" type="url" class="inp" placeholder="Banner 4 Image URL"/><input id="cfgBLink4" type="url" class="inp" placeholder="Link 4 (blank = Check-in)"/>
+        <input id="cfgTaskSectionTitle" class="inp" placeholder="Tasks Section Title"/>
+        <button id="saveHomeCfgBtn" class="gold-btn h-[42px] rounded-[12px] text-[12.5px] font-extrabold mt-1">Save Banners</button>
+      </div>
+    </section>
+
+    <!-- 6. CONFIG & CODES -->
+    <section id="tab-settings" class="tab-view fade-in hidden flex-col gap-3">
+      <form id="createCodeForm" class="card-gold rounded-[18px] p-4 flex flex-col gap-2.5">
+        <h2 class="text-[13.5px] font-bold text-[#ffe899]">Create Secret Promo Code</h2>
+        <div class="grid grid-cols-3 gap-2">
+          <input id="newCodeName" required placeholder="KUZ50" class="inp uppercase font-bold"/>
+          <input id="newCodeReward" type="number" required min="1" max="500" placeholder="PKR" class="inp"/>
+          <input id="newCodeMaxUses" type="number" min="0" value="50" placeholder="Max" class="inp"/>
+        </div>
+        <button id="createCodeBtn" type="submit" class="gold-btn h-[42px] rounded-[12px] text-[12.5px] font-extrabold">Create Code</button>
+      </form>
+      <div id="adminCodesList" class="flex flex-col gap-2"></div>
+
+      <div class="card rounded-[18px] p-4 flex flex-col gap-2.5">
+        <h2 class="text-[13.5px] font-bold text-[#22d37b]">Payment Details (Ads &amp; Pro Pass)</h2>
+        <div class="grid grid-cols-2 gap-2"><input id="cfgPayJC" class="inp" placeholder="JazzCash No."/><input id="cfgPayEP" class="inp" placeholder="EasyPaisa No."/></div>
+        <div class="grid grid-cols-2 gap-2"><input id="cfgPayName" class="inp" placeholder="Account Name"/><input id="cfgProPrice" type="number" min="10" class="inp" placeholder="Pro Price (150)"/></div>
+        <button id="savePaymentsBtn" class="gold-btn h-[42px] rounded-[12px] text-[12.5px] font-extrabold">Save Payment Details</button>
+      </div>
+
+      <div class="card rounded-[18px] p-4 flex flex-col gap-2.5">
+        <h2 class="text-[13.5px] font-bold text-[#ffe899]">General &amp; Ad Smart Link</h2>
+        <input id="cfgAppName" class="inp" placeholder="App Name"/>
+        <input id="cfgTagline" class="inp" placeholder="Tagline"/>
+        <input id="cfgLogoUrl" type="url" class="inp" placeholder="Logo URL"/>
+        <input id="cfgAdSmartLink" type="url" class="inp" placeholder="Adsterra Smart Link"/>
+        <div class="grid grid-cols-2 gap-2"><input id="cfgWhatsApp" class="inp" placeholder="WhatsApp No."/><input id="cfgTelegram" class="inp" placeholder="Telegram Username"/></div>
+        <div class="flex justify-between items-center text-[12.5px] font-semibold"><span>Sign-up Bonus Enabled</span><button id="cfgBonusToggle" class="toggle on"></button></div>
+        <input id="cfgBonusAmt" type="number" min="0" class="inp" placeholder="Bonus Amount (PKR)"/>
+        <button id="saveGeneralBtn" class="gold-btn h-[42px] rounded-[12px] text-[12.5px] font-extrabold">Save General Config</button>
+      </div>
+
+      <div class="card rounded-[18px] p-4 flex flex-col gap-2.5">
+        <div class="flex justify-between items-center"><h2 class="text-[13.5px] font-bold text-[#ffe899]">Global Announcement</h2><button id="cfgNoticeToggle" class="toggle"></button></div>
+        <input id="cfgNoticeTitle" class="inp" placeholder="Notice Title"/>
+        <textarea id="cfgNoticeMsg" class="inp" placeholder="Notice message..."></textarea>
+        <div class="grid grid-cols-2 gap-2"><input id="cfgNoticeBtnText" class="inp" placeholder="Button Text"/><input id="cfgNoticeBtnUrl" class="inp" placeholder="Button URL"/></div>
+        <button id="saveNoticeBtn" class="gold-btn h-[42px] rounded-[12px] text-[12.5px] font-extrabold">Push Announcement</button>
+      </div>
+
+      <div class="card rounded-[18px] p-4 flex flex-col gap-2.5">
+        <div class="flex justify-between items-center"><h2 class="text-[13.5px] font-bold text-[#fca5a5]">Maintenance Mode</h2><button id="cfgMaintToggle" class="toggle"></button></div>
+        <input id="cfgMaintTitle" class="inp" placeholder="Title"/>
+        <textarea id="cfgMaintMsg" class="inp" placeholder="Message..."></textarea>
+        <button id="saveMaintBtn" class="gold-btn h-[42px] rounded-[12px] text-[12.5px] font-extrabold">Save Maintenance</button>
+      </div>
+
+      <div class="card rounded-[18px] p-4 flex flex-col gap-2.5">
+        <div class="flex justify-between items-center"><h2 class="text-[13.5px] font-bold text-[#22d37b]">Withdrawal Settings</h2><button id="cfgWithdrawToggle" class="toggle on"></button></div>
+        <input id="cfgWithdrawPauseMsg" class="inp" placeholder="Pause message"/>
+        <input id="cfgPaymentTime" class="inp" placeholder="Payment timeframe text"/>
+        <button id="saveWithdrawCfgBtn" class="gold-btn h-[42px] rounded-[12px] text-[12.5px] font-extrabold">Save Withdraw Config</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="admin-nav fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[520px] grid grid-cols-6 pt-1.5 safe-b z-30 px-1">
+    <button data-tab="dash" class="nav-btn active flex flex-col items-center gap-0.5 text-[9.5px] font-bold"><span class="np"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></span>Dash</button>
+    <button data-tab="payouts" class="nav-btn flex flex-col items-center gap-0.5 text-[9.5px] font-bold"><span class="np relative"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/></svg><span id="navPendBadge" class="hidden absolute -top-1 -right-0.5 min-w-[14px] h-[14px] px-1 rounded-full bg-[#fb923c] text-[#140a02] text-[8px] font-extrabold flex items-center justify-center">0</span></span>Payouts</button>
+    <button data-tab="reviews" class="nav-btn flex flex-col items-center gap-0.5 text-[9.5px] font-bold"><span class="np relative"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span id="navRevBadge" class="hidden absolute -top-1 -right-0.5 min-w-[14px] h-[14px] px-1 rounded-full bg-[#38bdf8] text-[#041422] text-[8px] font-extrabold flex items-center justify-center">0</span></span>Reviews</button>
+    <button data-tab="users" class="nav-btn flex flex-col items-center gap-0.5 text-[9.5px] font-bold"><span class="np"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg></span>Users</button>
+    <button data-tab="tasks" class="nav-btn flex flex-col items-center gap-0.5 text-[9.5px] font-bold"><span class="np"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>Offers</button>
+    <button data-tab="settings" class="nav-btn flex flex-col items-center gap-0.5 text-[9.5px] font-bold"><span class="np"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>Config</button>
+  </nav>
+</div>
+
+<!-- REJECT WITHDRAWAL MODAL (Same-day retry option!) -->
+<div id="rejectWdModal" class="hidden fixed inset-0 z-[58] flex items-center justify-center px-5">
+  <div class="fixed inset-0 bg-black/78 backdrop-blur-[3px]" onclick="closeModal('rejectWdModal')"></div>
+  <div class="dialog-bg relative w-full max-w-[380px] rounded-[22px] p-5 flex flex-col gap-3">
+    <div class="flex justify-between items-center"><h3 class="text-[16px] font-extrabold text-[#fca5a5]">Reject &amp; Refund Payout</h3><button onclick="closeModal('rejectWdModal')" class="w-8 h-8 rounded-full bg-white/[0.06] text-[#f4c842] font-bold">✕</button></div>
+    <p id="rjWdMeta" class="text-[12px] text-[#ccc5b3] leading-relaxed"></p>
+    <div>
+      <label class="sec-lbl">Rejection Reason (Sent as Personal Notice)</label>
+      <input id="rjWdReason" class="inp" placeholder="e.g. Wrong account number / duplicate device"/>
+    </div>
+    <div class="flex justify-between items-center rounded-[12px] bg-[#12100a] border border-white/[0.08] px-3 py-2.5">
+      <div class="pr-2">
+        <div class="text-[12px] font-bold text-white">Allow same-day retry?</div>
+        <div class="text-[10px] text-[#9e9686]">Clears daily withdrawal lock for this user</div>
+      </div>
+      <button id="rjAllowRetryToggle" type="button" class="toggle"></button>
+    </div>
+    <div class="grid grid-cols-2 gap-2 mt-1">
+      <button onclick="closeModal('rejectWdModal')" class="h-10 rounded-[11px] bg-white/[0.07] text-[#d2cbb8] text-[12.5px] font-bold">Cancel</button>
+      <button id="rjConfirmBtn" class="h-10 rounded-[11px] bg-[#8f1f22] text-white text-[12.5px] font-extrabold">Confirm Reject</button>
+    </div>
+  </div>
+</div>
+
+<!-- FRAUD AUDIT MODAL -->
+<div id="fraudModal" class="hidden fixed inset-0 z-[55] flex items-center justify-center px-5">
+  <div class="fixed inset-0 bg-black/78 backdrop-blur-[3px]" onclick="closeModal('fraudModal')"></div>
+  <div class="dialog-bg relative w-full max-w-[430px] rounded-[22px] p-5 flex flex-col gap-3">
+    <div class="flex justify-between items-center"><h3 class="text-[16px] font-extrabold gold-text">Anti-Fraud Audit</h3><button onclick="closeModal('fraudModal')" class="w-8 h-8 rounded-full bg-white/[0.06] text-[#f4c842] font-bold">✕</button></div>
+    <div id="fraudSummary" class="rounded-[14px] p-3.5 text-[12px] leading-relaxed"></div>
+    <div id="fraudList" class="max-h-[40dvh] overflow-y-auto flex flex-col gap-1.5 text-[11px]"></div>
+    <button onclick="closeModal('fraudModal')" class="gold-btn h-[42px] rounded-[12px] text-[13px] font-extrabold">Close Audit</button>
+  </div>
+</div>
+
+<!-- USER MANAGE SHEET -->
+<div id="userModal" class="hidden fixed inset-0 z-50 flex items-end justify-center">
+  <div class="fixed inset-0 bg-black/75 backdrop-blur-[2px]" onclick="closeModal('userModal')"></div>
+  <div class="sheet-bg relative w-full max-w-[520px] max-h-[88dvh] overflow-y-auto rounded-t-[26px] px-5 pt-3 safe-b flex flex-col gap-3">
+    <div class="handle"></div>
+    <div class="flex justify-between items-start gap-2">
+      <div class="min-w-0"><h3 id="muName" class="text-[17px] font-extrabold gold-text truncate"></h3><div id="muMeta" class="text-[11px] text-[#a8a08e] break-all"></div></div>
+      <button onclick="closeModal('userModal')" class="w-8 h-8 rounded-full bg-white/[0.06] text-[#f4c842] font-bold shrink-0">✕</button>
+    </div>
+    <div class="grid grid-cols-2 gap-2.5">
+      <div><label class="sec-lbl">Balance</label><input id="muBalance" type="number" step="0.01" class="inp tnum"/></div>
+      <div><label class="sec-lbl">Today Income</label><input id="muTodayInc" type="number" step="0.01" class="inp tnum"/></div>
+      <div><label class="sec-lbl">Team Revenue</label><input id="muTeamRev" type="number" step="0.01" class="inp tnum"/></div>
+      <div><label class="sec-lbl">Bonus Spins</label><input id="muExtraSpins" type="number" class="inp tnum"/></div>
+      <div><label class="sec-lbl">Total Spins</label><input id="muTotalSpins" type="number" class="inp tnum"/></div>
+      <div><label class="sec-lbl">Total Withdrawn</label><input id="muTotalWd" type="number" class="inp tnum"/></div>
+      <div><label class="sec-lbl">Active Team</label><input id="muActiveTeam" type="number" class="inp tnum"/></div>
+      <div><label class="sec-lbl">1st WD Count</label><input id="muFirstWdCount" type="number" class="inp tnum"/></div>
+    </div>
+    <button id="muSaveBalancesBtn" class="gold-btn h-[42px] rounded-[12px] text-[13px] font-extrabold">Update User Stats</button>
+    <div class="grid grid-cols-2 gap-2">
+      <button id="muGrantProBtn" class="h-[40px] rounded-[12px] bg-[#30260e] border border-[#f4c842]/45 text-[#ffe899] text-[11.5px] font-bold">Grant Pro +30d</button>
+      <button id="muRevokeProBtn" class="h-[40px] rounded-[12px] bg-[#2a1416] border border-[#ef4444]/40 text-[#fca5a5] text-[11.5px] font-bold">Remove Pro</button>
+    </div>
+    <div class="card rounded-[14px] p-3 flex flex-col gap-2">
+      <span class="sec-lbl mb-0">Personal Notice (Shows inside User App)</span>
+      <input id="muNoticeTitle" class="inp" placeholder="Notice title"/>
+      <textarea id="muNoticeMsg" class="inp" placeholder="Write a personal message..."></textarea>
+      <button id="muSendNoticeBtn" class="h-[38px] rounded-[10px] bg-[#241e12] border border-[#f4c842]/30 text-[#ffe899] text-[12px] font-bold">Send Notice</button>
+    </div>
+    <div class="card rounded-[14px] p-3 flex flex-col gap-2 border-[#ef4444]/25">
+      <div class="flex justify-between items-center"><span class="text-[12.5px] font-bold text-[#fca5a5]">Suspend / Ban User</span><button id="muBanToggle" class="toggle"></button></div>
+      <input id="muBanReason" class="inp" placeholder="Suspension reason"/>
+      <button id="muSaveBanBtn" class="h-[38px] rounded-[10px] bg-[#451517] border border-[#ef4444]/35 text-[#fecaca] text-[12px] font-bold">Save Ban Status</button>
+    </div>
+    <div id="muAccountsList" class="card rounded-[14px] p-3 text-[11.5px] text-[#cbc5b2] flex flex-col gap-1"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="alertModal" class="hidden fixed inset-0 z-[90] flex items-center justify-center px-7" onclick="hideAlert()">
+  <div class="fixed inset-0 bg-black/30 backdrop-blur-[2px]"></div>
+  <div class="dialog-bg relative max-w-[310px] rounded-[16px] px-5 py-3.5 text-center text-[12.5px] font-semibold text-white" id="alertText"></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getDatabase, ref, get, set, update, remove, push, query, orderByChild, limitToLast, equalTo, increment } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+const app=initializeApp({apiKey:"AIzaSyAvLtRKKLqUY7ep7GZMEgTlbvr7hkR3J8Q",authDomain:"new-benvixa.firebaseapp.com",projectId:"new-benvixa",storageBucket:"new-benvixa.firebasestorage.app",messagingSenderId:"475263592453",appId:"1:475263592453:web:d4b021916ed7bbac11146c",measurementId:"G-5RDRG3H8ER"});
+const auth=getAuth(app),db=getDatabase(app);
+const DEF_LOGO="https://i.ibb.co/Fqy571X9/img-kuzbix-icon-full.png",DEF_AD="https://asiafilm.org/4/7efff0d79e1fa5665180f069b530748e";
+const DEF_B=["https://i.ibb.co/jPjP5sTq/58e3a134-0e03-4d37-b7fc-282383df8659.jpg","https://i.ibb.co/rG2KNSg6/What-Happens-If-You-Start-Today.jpg","https://i.ibb.co/rK4N0mtT/Start-Earning-or-Stay-Where-You-Are.jpg","https://i.ibb.co/0VhXr9zP/SUCCESSFUL.jpg"];
+
+const $=(i)=>document.getElementById(i),r2=(n)=>Math.round(Number(n||0)*100)/100,esc=(s)=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const okUrl=(u)=>{if(!u||typeof u!=="string")return false;try{const x=new URL(u);return x.protocol==="https:"||x.protocol==="http:"}catch{return false}};
+const mask=(s)=>{const v=String(s||"Us");return v.length<=2?v[0]+"***":v.slice(0,2)+"***"};
+const st={cfg:{},codes:{},sponsors:[],recent:[],lb:[],stats:{totalApprovedPkr:0,exactUsers:null},pend:[],hist:[],histOk:false,ads:[],pro:[],viral:[],revShowAll:false,users:{},usersOk:false,usersAll:false,tab:"dash",pFilter:"Pending",rFilter:"ads",editUid:null,rejectTarget:null,busy:false};
+
+let alT;const alertMsg=(m)=>{$("alertText").textContent=m;$("alertModal").classList.remove("hidden");clearTimeout(alT);alT=setTimeout(hideAlert,2500)};
+window.hideAlert=()=>{clearTimeout(alT);$("alertModal").classList.add("hidden")};
+window.closeModal=(i)=>$(i).classList.add("hidden");
+const openM=(i)=>$(i).classList.remove("hidden");
+const setTg=(e,v)=>e.classList.toggle("on",!!v),isOn=(e)=>e.classList.contains("on");
+document.querySelectorAll(".toggle").forEach(t=>{if(!t.id.startsWith("quick"))t.onclick=()=>t.classList.toggle("on")});
+
+// Double-tap button guard
+const runGuarded=async(btn,fn)=>{
+  if(st.busy)return;
+  st.busy=true;
+  if(btn)btn.disabled=true;
+  try{await fn()}catch(e){alertMsg(e?.message||"Action failed.")}
+  finally{st.busy=false;if(btn)btn.disabled=false}
+};
+
+const pkNow=()=>{const d=new Date();try{const p=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Karachi",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).formatToParts(d),m={};p.forEach(x=>m[x.type]=x.value);return{date:`${m.year}-${m.month}-${m.day}`,time:`${String(Number(m.hour)%24).padStart(2,"0")}:${m.minute}:${m.second}`}}catch{return{date:d.toISOString().slice(0,10),time:d.toISOString().slice(11,19)}}};
+const bumpVer=async()=>{const n=Number(st.cfg.version||5)+1;await set(ref(db,"publicConfig/version"),n);st.cfg.version=n;$("headerVer").textContent=`Config v${n} · Optimized`};
+
+// Earning patch respecting todayIncomeDate for Admin credits (Viral / 1st WD Bonus)
+async function adminTodayIncPatch(u,uid,amt,dt){
+  const sn=await get(ref(db,`users/${uid}/todayIncomeDate`)).catch(()=>null);
+  const d=sn?.exists()?String(sn.val()||""):"";
+  if(d!==dt.date){u[`users/${uid}/todayIncome`]=r2(amt);u[`users/${uid}/todayIncomeDate`]=dt.date}
+  else u[`users/${uid}/todayIncome`]=increment(r2(amt));
+}
+
+// Low-bandwidth boot: loads ONLY Pending reviews via indexed query!
+async function loadBoot(){
+  const [cs,ps,cds,ss,ar,pr,vr]=await Promise.all([
+    get(ref(db,"publicConfig")),
+    get(ref(db,"pendingWithdrawals")),
+    get(ref(db,"secretCodes")),
+    get(ref(db,"adminStats")),
+    get(query(ref(db,"adRequests"),orderByChild("status"),equalTo("Pending"))).catch(()=>get(query(ref(db,"adRequests"),limitToLast(25)))),
+    get(query(ref(db,"proRequests"),orderByChild("status"),equalTo("Pending"))).catch(()=>get(query(ref(db,"proRequests"),limitToLast(25)))),
+    get(query(ref(db,"viralRequests"),orderByChild("status"),equalTo("Pending"))).catch(()=>get(query(ref(db,"viralRequests"),limitToLast(25))))
+  ]);
+  st.cfg=cs.exists()?cs.val():{version:6,general:{},home:{banners:[...DEF_B]},payments:{},notice:{},maintenance:{},withdraw:{enabled:true}};
+  st.sponsors=Array.isArray(st.cfg.sponsorTasks)?st.cfg.sponsorTasks:[];
+  st.recent=Array.isArray(st.cfg.recentPayouts)?st.cfg.recentPayouts:[];
+  st.lb=Array.isArray(st.cfg.leaderboard)?st.cfg.leaderboard:[];
+  st.codes=cds.exists()?cds.val():{};
+  st.stats=ss.exists()?{...st.stats,...ss.val()}:{totalApprovedPkr:0,exactUsers:null};
+  const pl=[];if(ps.exists()){ps.forEach(c=>pl.push({reqId:c.key,...c.val()}));pl.sort((a,b)=>((b.isPro?1:0)-(a.isPro?1:0))||((b.createdAt||0)-(a.createdAt||0)))}
+  st.pend=pl;
+  const toArr=(sn)=>{const a=[];if(sn?.exists()){sn.forEach(c=>a.push({reqId:c.key,...c.val()}));a.sort((x,y)=>(y.createdAt||0)-(x.createdAt||0))}return a};
+  st.ads=toArr(ar);st.pro=toArr(pr);st.viral=toArr(vr);st.revShowAll=false;
+  renderAll();
+}
+
+async function loadReviewHistory(){
+  const [ar,pr,vr]=await Promise.all([
+    get(query(ref(db,"adRequests"),orderByChild("createdAt"),limitToLast(30))),
+    get(query(ref(db,"proRequests"),orderByChild("createdAt"),limitToLast(30))),
+    get(query(ref(db,"viralRequests"),orderByChild("createdAt"),limitToLast(30)))
+  ]);
+  const toArr=(sn)=>{const a=[];if(sn?.exists()){sn.forEach(c=>a.push({reqId:c.key,...c.val()}));a.sort((x,y)=>(y.createdAt||0)-(x.createdAt||0))}return a};
+  st.ads=toArr(ar);st.pro=toArr(pr);st.viral=toArr(vr);st.revShowAll=true;
+  $("reviewModeHint").textContent="Showing latest 30 (incl. processed)";
+  $("toggleRevHistBtn").textContent="Pending Only";
+  updStats();renderReviews();
+}
+
+// Fast withdrawHistory load (instead of scanning entire withdrawRequests!)
+async function loadHist(f=false){
+  if(st.histOk&&!f)return 0;
+  const sn=await get(query(ref(db,"withdrawHistory"),orderByChild("processedAt"),limitToLast(60))).catch(()=>null);
+  const l=[];
+  if(sn?.exists()){sn.forEach(c=>l.push({reqId:c.key,...c.val()}));l.sort((a,b)=>(b.processedAt||b.createdAt||0)-(a.processedAt||a.createdAt||0))}
+  st.hist=l;st.histOk=true;
+  updStats();renderPayouts();
+  return l.length;
+}
+
+// One-time legacy migration helper (only runs when Admin explicitly clicks + confirms)
+async function migrateLegacyWithdrawals(){
+  const rs=await get(ref(db,"withdrawRequests")),u={},ids=new Set(st.pend.map(x=>x.reqId));
+  let mig=0,lp=0,tot=0;
+  if(rs.exists())rs.forEach(usr=>usr.forEach(r=>{
+    const it={uid:usr.key,reqId:r.key,...r.val()};
+    if(it.status==="Pending"&&!ids.has(it.reqId)){u[`pendingWithdrawals/${it.reqId}`]=it;st.pend.push(it);lp++}
+    else if(it.status==="Completed"||it.status==="Rejected"){
+      u[`withdrawHistory/${it.reqId}`]={...it,processedAt:it.processedAt||it.createdAt||Date.now()};
+      mig++;
+      if(it.status==="Completed")tot+=Number(it.receivedAmount||0);
+    }
+  }));
+  if(Object.keys(u).length){
+    if(tot>0){u["adminStats/totalApprovedPkr"]=tot;st.stats.totalApprovedPkr=tot}
+    await update(ref(db),u);
+  }
+  await loadHist(true);updStats();renderPayouts();
+  alertMsg(`Migrated ${mig} history & ${lp} legacy pending!`);
+}
+
+async function loadUsers(all=false,f=false){
+  if(!f&&((all&&st.usersAll)||(!all&&st.usersOk)))return renderUsers();
+  const s=await get(all?ref(db,"users"):query(ref(db,"users"),orderByChild("createdAt"),limitToLast(50)));
+  st.users=s.exists()?s.val():{};st.usersOk=true;const c=Object.keys(st.users).length;
+  if(all){st.usersAll=true;st.stats.exactUsers=c;$("usersHintText").textContent=`All ${c} users loaded`}
+  else{if(c<50)st.stats.exactUsers=c;$("usersHintText").textContent=`Latest ${c} users`}
+  updStats();renderUsers();
+}
+
+const updStats=()=>{
+  const lc=Object.keys(st.users).length;
+  $("statUsers").textContent=st.stats.exactUsers!==null?st.stats.exactUsers:(st.usersOk?(lc>=50?"50+":lc):"—");
+  $("statPending").textContent=st.pend.length;
+  $("statApprovedPkr").textContent=r2(st.stats.totalApprovedPkr||0);
+  const pa=st.ads.filter(x=>x.status==="Pending").length,pp=st.pro.filter(x=>x.status==="Pending").length,pv=st.viral.filter(x=>x.status==="Pending").length,rt=pa+pp+pv;
+  $("statReviews").textContent=rt;$("cntAds").textContent=pa;$("cntPro").textContent=pp;$("cntViral").textContent=pv;
+  const pb=$("navPendBadge");pb.textContent=st.pend.length>9?"9+":st.pend.length;pb.classList.toggle("hidden",st.pend.length<=0);
+  const rb=$("navRevBadge");rb.textContent=rt>9?"9+":rt;rb.classList.toggle("hidden",rt<=0);
+};
+
+function renderAll(){
+  $("headerVer").textContent=`Config v${st.cfg.version||6} · Optimized`;updStats();
+  const g=st.cfg.general||{},h=st.cfg.home||{},py=st.cfg.payments||{},n=st.cfg.notice||{},m=st.cfg.maintenance||{},w=st.cfg.withdraw||{};
+  setTg($("quickMaintToggle"),!!m.enabled);setTg($("quickWithdrawToggle"),w.enabled!==false);setTg($("quickBonusToggle"),g.signupBonusEnabled!==false);
+  $("cfgPayJC").value=py.jazzcashNumber||"";$("cfgPayEP").value=py.easypaisaNumber||"";$("cfgPayName").value=py.accountName||"";$("cfgProPrice").value=py.proPrice||150;
+  $("cfgAppName").value=g.appName||"Kuzbix";$("cfgTagline").value=g.tagline||"";$("cfgLogoUrl").value=g.logoUrl||DEF_LOGO;$("cfgAdSmartLink").value=g.adSmartLink||DEF_AD;$("cfgWhatsApp").value=g.whatsappNumber||"";$("cfgTelegram").value=g.telegramUsername||"";setTg($("cfgBonusToggle"),g.signupBonusEnabled!==false);$("cfgBonusAmt").value=g.signupBonusAmount??50;
+  const bs=Array.isArray(h.banners)&&h.banners.length?h.banners:DEF_B,bl=Array.isArray(h.bannerLinks)?h.bannerLinks:[];[1,2,3,4].forEach((k,i)=>{$(`cfgBanner${k}`).value=bs[i]||"";$(`cfgBLink${k}`).value=bl[i]||""});$("cfgTaskSectionTitle").value=h.taskSectionTitle||"";
+  setTg($("cfgNoticeToggle"),!!n.enabled);$("cfgNoticeTitle").value=n.title||"";$("cfgNoticeMsg").value=n.message||"";$("cfgNoticeBtnText").value=n.btnText||"";$("cfgNoticeBtnUrl").value=n.btnUrl||"";
+  setTg($("cfgMaintToggle"),!!m.enabled);$("cfgMaintTitle").value=m.title||"";$("cfgMaintMsg").value=m.message||"";
+  setTg($("cfgWithdrawToggle"),w.enabled!==false);$("cfgWithdrawPauseMsg").value=w.pauseMessage||"";$("cfgPaymentTime").value=w.paymentTimeText||"";
+  $("reviewModeHint").textContent=st.revShowAll?"Showing latest 30 (incl. processed)":"Showing Pending only (low bandwidth)";
+  $("toggleRevHistBtn").textContent=st.revShowAll?"Pending Only":"Load Recent (30)";
+  renderPayouts();renderReviews();renderSponsors();renderLb();renderCodes();if(st.usersOk)renderUsers();
+}
+
+const stBadge=(s)=>`<span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold shrink-0 ${s==="Live"||s==="Approved"||s==="Completed"?"bg-[#0d3824] text-[#22d37b]":s==="Rejected"?"bg-[#3a1616] text-[#f87171]":"bg-[#332810] text-[#f4c842]"}">${esc(s)}</span>`;
+
+// Reviews: clears userPendingLocks/${uid}/${type} on Approve or Reject!
+function renderReviews(){
+  const w=$("reviewsList");w.innerHTML="";
+  if(st.rFilter==="ads"){
+    if(!st.ads.length)return w.innerHTML='<div class="card rounded-[16px] text-center text-[12px] text-[#9e9686] py-10">No ad campaign requests.</div>';
+    st.ads.forEach(a=>{
+      const c=document.createElement("div");c.className="card rounded-[16px] p-3.5 flex flex-col gap-2 text-[12px]";
+      const href=okUrl(a.url)?a.url:"#";
+      c.innerHTML=`<div class="flex justify-between items-center gap-2 font-bold"><span class="text-white truncate">${esc(a.title)}</span>${stBadge(a.status)}</div><div class="text-[11px] text-[#aba28d]">By ${esc(a.username)} · ${Number(a.packageClicks||0)} clicks · ${Number(a.price||0)} PKR · Trx: <strong class="text-white select-all">${esc(a.trxId)}</strong> (${esc(a.method)})</div><a href="${esc(href)}" target="_blank" rel="noopener noreferrer" class="text-[#7dd3fc] text-[11px] truncate underline">${esc(a.url)}</a>`;
+      if(a.status==="Pending"){
+        const rw=document.createElement("input");rw.type="number";rw.step="0.5";rw.value="1";rw.className="inp";rw.placeholder="User reward per click (PKR)";
+        const ac=document.createElement("div");ac.className="grid grid-cols-2 gap-2";
+        const ok=document.createElement("button");ok.className="h-9 rounded-[11px] bg-[#146c38] text-white text-[11.5px] font-bold";ok.textContent="Approve & Go Live";
+        const rj=document.createElement("button");rj.className="h-9 rounded-[11px] bg-[#6e1c1e] text-white text-[11.5px] font-bold";rj.textContent="Reject";
+        ok.onclick=()=>runGuarded(ok,async()=>{
+          rj.disabled=true;
+          const rwd=Math.max(.5,Math.min(100,Number(rw.value||1)));
+          st.sponsors.unshift({id:`sp_${Date.now().toString(36)}`,title:a.title,sub:`Visit sponsor (${a.packageClicks} clicks)`,reward:rwd,url:a.url,active:true});
+          const u={};
+          u["publicConfig/sponsorTasks"]=st.sponsors;
+          u["publicConfig/version"]=increment(1);
+          u[`adRequests/${a.reqId}/status`]="Live";
+          u[`userAdRequests/${a.uid}/${a.reqId}/status`]="Live";
+          u[`userPendingLocks/${a.uid}/ad`]=null;
+          u[`users/${a.uid}/personalNotice`]={id:`ad_${Date.now()}`,title:"Campaign Live!",message:`Your campaign "${a.title}" is now live in Sponsor Offers!`};
+          await update(ref(db),u);
+          a.status="Live";st.cfg.version=Number(st.cfg.version||6)+1;
+          updStats();renderReviews();renderSponsors();alertMsg("Campaign is LIVE!");
+        });
+        rj.onclick=()=>runGuarded(rj,async()=>{
+          ok.disabled=true;
+          const u={};
+          u[`adRequests/${a.reqId}/status`]="Rejected";
+          u[`userAdRequests/${a.uid}/${a.reqId}/status`]="Rejected";
+          u[`userPendingLocks/${a.uid}/ad`]=null;
+          u[`users/${a.uid}/personalNotice`]={id:`adr_${Date.now()}`,title:"Campaign Rejected",message:`Your campaign "${a.title}" could not be verified. Check your Trx ID or link.`};
+          await update(ref(db),u);
+          a.status="Rejected";updStats();renderReviews();alertMsg("Rejected & unlocked.");
+        });
+        ac.append(ok,rj);c.append(rw,ac);
+      }
+      w.appendChild(c);
+    });
+  }else if(st.rFilter==="pro"){
+    if(!st.pro.length)return w.innerHTML='<div class="card rounded-[16px] text-center text-[12px] text-[#9e9686] py-10">No Pro Pass requests.</div>';
+    st.pro.forEach(p=>{
+      const c=document.createElement("div");c.className="card-gold rounded-[16px] p-3.5 flex flex-col gap-2 text-[12px]";
+      c.innerHTML=`<div class="flex justify-between items-center font-bold"><span class="text-[#ffe899]">${esc(p.username)} · ${Number(p.price||0)} PKR</span>${stBadge(p.status)}</div><div class="text-[11px] text-[#aba28d]">${esc(p.method)} · Trx: <strong class="text-white select-all">${esc(p.trxId)}</strong> · ${esc(p.date)}</div>`;
+      if(p.status==="Pending"){
+        const ac=document.createElement("div");ac.className="grid grid-cols-2 gap-2";
+        const ok=document.createElement("button");ok.className="h-9 rounded-[11px] bg-[#146c38] text-white text-[11.5px] font-bold";ok.textContent="Activate 30 Days";
+        const rj=document.createElement("button");rj.className="h-9 rounded-[11px] bg-[#6e1c1e] text-white text-[11.5px] font-bold";rj.textContent="Reject";
+        ok.onclick=()=>runGuarded(ok,async()=>{
+          rj.disabled=true;
+          const us=await get(ref(db,`users/${p.uid}/proUntil`)),nu=Math.max(Date.now(),Number(us.val()||0))+30*864e5,u={};
+          u[`users/${p.uid}/proUntil`]=nu;
+          u[`proRequests/${p.reqId}/status`]="Approved";
+          u[`userProRequests/${p.uid}/${p.reqId}/status`]="Approved";
+          u[`userPendingLocks/${p.uid}/pro`]=null;
+          u[`users/${p.uid}/personalNotice`]={id:`pro_${Date.now()}`,title:"Pro Pass Activated!",message:"Your Golden Verified Tick & Pro perks are now active for 30 days!"};
+          await update(ref(db),u);
+          p.status="Approved";updStats();renderReviews();alertMsg("Pro Pass activated!");
+        });
+        rj.onclick=()=>runGuarded(rj,async()=>{
+          ok.disabled=true;
+          const u={};
+          u[`proRequests/${p.reqId}/status`]="Rejected";
+          u[`userProRequests/${p.uid}/${p.reqId}/status`]="Rejected";
+          u[`userPendingLocks/${p.uid}/pro`]=null;
+          u[`users/${p.uid}/personalNotice`]={id:`pror_${Date.now()}`,title:"Pro Pass Rejected",message:"Your Pro Pass Trx ID could not be verified. Please contact support."};
+          await update(ref(db),u);
+          p.status="Rejected";updStats();renderReviews();alertMsg("Rejected & unlocked.");
+        });
+        ac.append(ok,rj);c.appendChild(ac);
+      }
+      w.appendChild(c);
+    });
+  }else{
+    if(!st.viral.length)return w.innerHTML='<div class="card rounded-[16px] text-center text-[12px] text-[#9e9686] py-10">No viral video submissions.</div>';
+    st.viral.forEach(v=>{
+      const c=document.createElement("div");c.className="card rounded-[16px] p-3.5 flex flex-col gap-2 text-[12px]";
+      const href=okUrl(v.url)?v.url:"#";
+      c.innerHTML=`<div class="flex justify-between items-center font-bold"><span class="text-white">${esc(v.platform)} · ${esc(v.username)}</span>${stBadge(v.status)}</div><div class="text-[11px] text-[#aba28d]">Views: <strong class="text-white tnum">${Number(v.views||0)}</strong> · Likes: <strong class="text-white tnum">${Number(v.likes||0)}</strong>${v.reward?` · Paid: <strong class="text-[#22d37b]">+${Number(v.reward)} PKR</strong>`:""}</div><a href="${esc(href)}" target="_blank" rel="noopener noreferrer" class="text-[#7dd3fc] text-[11px] truncate underline">${esc(v.url)}</a>`;
+      if(v.status==="Pending"){
+        const rw=document.createElement("input");rw.type="number";rw.min="1";rw.placeholder="Reward PKR based on views/likes";rw.className="inp";
+        const ac=document.createElement("div");ac.className="grid grid-cols-2 gap-2";
+        const ok=document.createElement("button");ok.className="h-9 rounded-[11px] bg-[#146c38] text-white text-[11.5px] font-bold";ok.textContent="Approve & Pay";
+        const rj=document.createElement("button");rj.className="h-9 rounded-[11px] bg-[#6e1c1e] text-white text-[11.5px] font-bold";rj.textContent="Reject";
+        ok.onclick=()=>runGuarded(ok,async()=>{
+          const amt=r2(Number(rw.value||0));if(amt<=0)return alertMsg("Enter reward PKR first.");
+          rj.disabled=true;
+          const dt=pkNow(),tk=push(ref(db,`userTransactions/${v.uid}`)).key,u={};
+          u[`viralRequests/${v.reqId}/status`]="Approved";
+          u[`viralRequests/${v.reqId}/reward`]=amt;
+          u[`userViralRequests/${v.uid}/${v.reqId}/status`]="Approved";
+          u[`userViralRequests/${v.uid}/${v.reqId}/reward`]=amt;
+          u[`userPendingLocks/${v.uid}/viral`]=null;
+          u[`users/${v.uid}/balance`]=increment(amt);
+          await adminTodayIncPatch(u,v.uid,amt,dt);
+          u[`userTransactions/${v.uid}/${tk}`]={type:"revenue",title:`Viral Video (${v.platform})`,date:dt.date,time:dt.time,amount:amt,isCredit:true,icon:"V",status:"",createdAt:Date.now()};
+          u[`users/${v.uid}/personalNotice`]={id:`vr_${Date.now()}`,title:"Viral Reward Paid!",message:`Your ${v.platform} video earned +${amt} PKR!`};
+          await update(ref(db),u);
+          v.status="Approved";v.reward=amt;updStats();renderReviews();alertMsg(`Paid +${amt} PKR!`);
+        });
+        rj.onclick=()=>runGuarded(rj,async()=>{
+          ok.disabled=true;
+          const u={};
+          u[`viralRequests/${v.reqId}/status`]="Rejected";
+          u[`userViralRequests/${v.uid}/${v.reqId}/status`]="Rejected";
+          u[`userPendingLocks/${v.uid}/viral`]=null;
+          u[`users/${v.uid}/personalNotice`]={id:`vrr_${Date.now()}`,title:"Video Submission Rejected",message:`Your ${v.platform} video did not meet reward criteria.`};
+          await update(ref(db),u);
+          v.status="Rejected";updStats();renderReviews();alertMsg("Rejected & unlocked.");
+        });
+        ac.append(ok,rj);c.append(rw,ac);
+      }
+      w.appendChild(c);
+    });
+  }
+}
+
+async function auditTeam(p){
+  $("fraudSummary").textContent="Scanning referral devices...";$("fraudList").innerHTML="";openM("fraudModal");
+  const [us,ts]=await Promise.all([get(ref(db,`users/${p.uid}`)),get(ref(db,`userTeam/${p.uid}`))]);
+  const u=us.exists()?us.val():{},sd=p.deviceId||u.deviceId||"",ms=[];if(ts.exists())ts.forEach(c=>ms.push(c.val()));
+  const dc={};let sf=0;ms.forEach(m=>{const d=m.deviceId||"";if(d){dc[d]=(dc[d]||0)+1;if(sd&&d===sd)sf++}});
+  const dp=ms.filter(m=>m.deviceId&&dc[m.deviceId]>1).length,bad=sf>0||dp>0;
+  $("fraudSummary").className=`rounded-[14px] p-3.5 text-[12px] border leading-relaxed ${bad?"bg-[#2d1313] border-[#ef4444]/45 text-[#fca5a5]":"bg-[#0d2a1b] border-[#22d37b]/40 text-[#8ff5bd]"}`;
+  $("fraudSummary").innerHTML=`<strong>${esc(p.username)}</strong> · Team: ${ms.length} · Spins: ${Number(u.totalSpins??p.totalSpins??0)}<br/>Self-Referrals: <strong>${sf}</strong> · Duplicate Devices: <strong>${dp}</strong><br/><strong>${bad?"HIGH RISK — REVIEW CAREFULLY":"CLEAN PROFILE"}</strong>`;
+  ms.forEach(m=>{const d=m.deviceId||"N/A",r=document.createElement("div");r.className=`rounded-[9px] px-3 py-1.5 ${(sd&&d===sd)||dc[d]>1?"bg-[#2b1416] text-[#fca5a5]":"bg-[#12100a] text-[#d5cfc0]"}`;r.textContent=`${m.username} | ${d.slice(0,12)}${sd&&d===sd?" [SELF]":dc[d]>1?" [DUP]":""}`;$("fraudList").appendChild(r)});
+}
+
+function renderPayouts(){
+  const w=$("payoutsList");w.innerHTML="";const pd={};st.pend.forEach(p=>{if(p.deviceId)pd[p.deviceId]=(pd[p.deviceId]||0)+1});
+  const list=st.pFilter==="Pending"?st.pend:(st.pFilter==="All"?st.hist:st.hist.filter(p=>p.status===st.pFilter));
+  if(!list.length)return w.innerHTML='<div class="card rounded-[16px] text-center text-[12px] text-[#9e9686] py-10">No payout requests here.</div>';
+  list.forEach(p=>{
+    const c=document.createElement("div");c.className=`${p.isPro?"card-gold":"card"} rounded-[16px] p-3.5 flex flex-col gap-2.5`;
+    c.innerHTML=`<div class="flex justify-between items-center gap-2 font-bold text-[12.5px]"><span class="text-white truncate">${p.isPro?'<span class="px-1.5 py-0.5 mr-1 rounded bg-[#f4c842] text-[#141006] text-[8.5px] font-extrabold">PRO</span>':""}${esc(p.username)} · ${esc(p.bankCode)}</span>${stBadge(p.status)}</div><div class="flex justify-between items-center bg-[#100e09] border border-white/[0.06] rounded-[11px] px-3 py-2 text-[12px]"><span class="text-[#f4c842] font-bold tnum">${esc(p.account)}</span><button type="button" class="text-[#7dd3fc] text-[11px] font-extrabold">Copy</button></div><div class="text-[11px] text-[#c8c0ac] tnum">Send: <strong class="text-white">${Number(p.receivedAmount||0)}</strong> · Fee: ${Number(p.fee||0)} · Deducted: ${Number(p.totalDeducted||0)} PKR</div>`;
+    c.children[1].children[1].onclick=()=>{navigator.clipboard?.writeText(p.account||"");alertMsg("Account copied!")};
+    if(p.status==="Pending"){
+      const fl=[];if(p.deviceId&&pd[p.deviceId]>1)fl.push("DUP DEV");if(!p.totalSpins&&!p.teamSize)fl.push("0 ACT");
+      const mt=document.createElement("div");mt.className=`text-[10.5px] px-2.5 py-1.5 rounded-[9px] font-semibold ${fl.length?"bg-[#2e1515] text-[#fca5a5]":"bg-[#14110b] text-[#a59d8a]"}`;
+      mt.textContent=`Team: ${p.teamSize??0} · Spins: ${p.totalSpins??0} · Dev: ${(p.deviceId||"N/A").slice(0,10)}${fl.length?"  ["+fl.join(", ")+"]":""}`;c.appendChild(mt);
+      const tl=document.createElement("div");tl.className="grid grid-cols-2 gap-2";
+      const a1=document.createElement("button");a1.className="h-8 rounded-[10px] bg-[#261f11] border border-[#f4c842]/28 text-[#ffe899] text-[11px] font-bold";a1.textContent="Audit Team";a1.onclick=()=>auditTeam(p);
+      const a2=document.createElement("button");a2.className="h-8 rounded-[10px] bg-[#132234] border border-[#38bdf8]/28 text-[#7dd3fc] text-[11px] font-bold";a2.textContent="Inspect User";a2.onclick=async()=>{if(!st.users[p.uid]){const s=await get(ref(db,`users/${p.uid}`));if(s.exists())st.users[p.uid]=s.val()}openUser(p.uid)};
+      tl.append(a1,a2);c.appendChild(tl);
+      const ac=document.createElement("div");ac.className="grid grid-cols-2 gap-2";
+      const ok=document.createElement("button");ok.className="h-9 rounded-[11px] bg-[#146c38] text-white font-bold text-[12px]";ok.textContent="Approve Payout";
+      const rj=document.createElement("button");rj.className="h-9 rounded-[11px] bg-[#6e1c1e] text-white font-bold text-[12px]";rj.textContent="Reject & Refund";
+      ok.onclick=()=>{if(confirm(`Approve & mark PAID ${p.receivedAmount} PKR for ${p.username}?`))runGuarded(ok,()=>{rj.disabled=true;return doPayout(p,"Completed",false,"")})};
+      rj.onclick=()=>{
+        st.rejectTarget=p;
+        $("rjWdMeta").innerHTML=`Reject <strong>${Number(p.receivedAmount||0)} PKR</strong> for <strong>${esc(p.username)}</strong> (${esc(p.account)}) and refund <strong>${Number(p.totalDeducted||p.receivedAmount||0)} PKR</strong>.`;
+        $("rjWdReason").value="";setTg($("rjAllowRetryToggle"),false);
+        openM("rejectWdModal");
+      };
+      ac.append(ok,rj);c.appendChild(ac);
+    }
+    w.appendChild(c);
+  });
+}
+
+$("rjConfirmBtn").onclick=()=>{
+  const p=st.rejectTarget;if(!p)return;
+  const allowRetry=isOn($("rjAllowRetryToggle"));
+  const reason=$("rjWdReason").value.trim();
+  runGuarded($("rjConfirmBtn"),async()=>{
+    await doPayout(p,"Rejected",allowRetry,reason);
+    st.rejectTarget=null;closeModal("rejectWdModal");
+  });
+};
+
+async function doPayout(p,ns,allowRetry=false,reason=""){
+  const cs=await get(ref(db,`withdrawRequests/${p.uid}/${p.reqId}/status`));
+  if(!cs.exists()||cs.val()!=="Pending"){st.pend=st.pend.filter(x=>x.reqId!==p.reqId);updStats();return renderPayouts()}
+  const dt=pkNow(),now=Date.now(),u={};
+  const ra=r2(Number(p.receivedAmount||0));
+  const histRec={...p,status:ns,processedAt:now,rejectReason:reason||""};
+  u[`withdrawRequests/${p.uid}/${p.reqId}/status`]=ns;
+  u[`withdrawRequests/${p.uid}/${p.reqId}/processedAt`]=now;
+  u[`withdrawHistory/${p.reqId}`]=histRec;
+  u[`pendingWithdrawals/${p.reqId}`]=null;
+  if(p.txId)u[`userTransactions/${p.uid}/${p.txId}/status`]=ns;
+
+  if(ns==="Completed"){
+    u[`users/${p.uid}/totalWithdrawn`]=increment(ra);
+    u["adminStats/totalApprovedPkr"]=increment(ra);
+    const nr=[{name:mask(p.username),amount:ra,method:p.bankCode||"JazzCash",date:dt.date},...st.recent].slice(0,10);
+    u["publicConfig/recentPayouts"]=nr;u["publicConfig/version"]=increment(1);st.recent=nr;st.cfg.version=Number(st.cfg.version||6)+1;
+    u[`users/${p.uid}/personalNotice`]={id:`wdp_${now}`,title:"Withdrawal Paid!",message:`Your ${ra} PKR withdrawal via ${p.bankCode} has been completed.`};
+    const us=await get(ref(db,`users/${p.uid}`)),usr=us.exists()?us.val():null;
+    if(usr?.referredByUid&&usr.referredByUid!==p.uid&&!usr.firstWithdrawalRewardPaid){
+      const iu=usr.referredByUid,tk=push(ref(db,`userTransactions/${iu}`)).key;
+      u[`users/${p.uid}/firstWithdrawalRewardPaid`]=true;
+      u[`userTeam/${iu}/${p.uid}/firstWithdrawDone`]=true;
+      u[`users/${iu}/firstWithdrawCount`]=increment(1);
+      u[`users/${iu}/balance`]=increment(30);
+      await adminTodayIncPatch(u,iu,30,dt);
+      u[`users/${iu}/teamRevenue`]=increment(30);
+      u[`userTeam/${iu}/${p.uid}/revenue`]=increment(30);
+      u[`userTransactions/${iu}/${tk}`]={type:"revenue",title:`1st Withdraw Bonus (${usr.username})`.slice(0,60),date:dt.date,time:dt.time,amount:30,isCredit:true,icon:"T",status:"",createdAt:now};
+    }
+    st.stats.totalApprovedPkr=r2(Number(st.stats.totalApprovedPkr||0)+ra);
+  }else{
+    const rf=r2(Number(p.totalDeducted||ra)),tk=push(ref(db,`userTransactions/${p.uid}`)).key;
+    u[`users/${p.uid}/balance`]=increment(rf);
+    if(allowRetry&&p.date)u[`userDailyWithdrawals/${p.uid}/${p.date}`]=null;
+    u[`userTransactions/${p.uid}/${tk}`]={type:"revenue",title:reason?`Refund: ${reason}`.slice(0,60):"Withdrawal Refund",date:dt.date,time:dt.time,amount:rf,isCredit:true,icon:"K",status:"Completed",createdAt:now};
+    u[`users/${p.uid}/personalNotice`]={id:`wdr_${now}`,title:"Withdrawal Refunded",message:`Your ${ra} PKR request was refunded (${rf} PKR).${reason?` Reason: ${reason}`:""}${allowRetry?" You can retry today.":""}`};
+  }
+  await update(ref(db),u);
+  st.pend=st.pend.filter(x=>x.reqId!==p.reqId);
+  st.hist=[histRec,...st.hist.filter(x=>x.reqId!==p.reqId)];
+  updStats();renderPayouts();
+  alertMsg(`Marked as ${ns}${ns==="Rejected"&&allowRetry?" (retry unlocked)":""}!`);
+}
+
+const renderLb=()=>{$("adminLbList").innerHTML=st.lb.length?st.lb.map((x,i)=>`<div class="flex justify-between items-center bg-[#12100a] border border-white/[0.05] rounded-[10px] px-3 py-1.5"><span><strong>${i+1}.</strong> ${esc(x.name)} ${x.isPro?'<span class="text-[#f4c842] font-bold">PRO</span>':""}</span><span class="text-[#22d37b] font-bold tnum">${Number(x.invites||0)} invites</span></div>`).join(""):'<div class="text-[#9e9686] text-[11.5px]">Not generated yet.</div>'};
+$("autoLbBtn").onclick=()=>runGuarded($("autoLbBtn"),async()=>{
+  const s=await get(query(ref(db,"users"),orderByChild("teamSize"),limitToLast(5))),a=[];
+  if(s.exists())s.forEach(c=>{const u=c.val();a.push({name:u.username||"User",invites:Number(u.teamSize||0),isPro:Number(u.proUntil||0)>Date.now()})});
+  a.sort((x,y)=>y.invites-x.invites);
+  await set(ref(db,"publicConfig/leaderboard"),a);st.lb=a;await bumpVer();renderLb();alertMsg("Top 5 Leaderboard updated!");
+});
+
+const renderSponsors=()=>{
+  const w=$("adminSponsorList");w.innerHTML="";
+  st.sponsors.forEach((t,i)=>{
+    const c=document.createElement("div");c.className="card rounded-[13px] px-3.5 py-2.5 flex justify-between items-center gap-2 text-[12px]";
+    c.innerHTML=`<div class="truncate"><strong class="text-[#22d37b]">${esc(t.title)}</strong> <span class="text-[#b5ad98]">(+${Number(t.reward||0)} PKR)</span></div>`;
+    const ac=document.createElement("div");ac.className="flex items-center gap-2 shrink-0";
+    const tg=document.createElement("button");tg.className=`toggle ${t.active!==false?"on":""}`;
+    tg.onclick=()=>runGuarded(tg,async()=>{st.sponsors[i].active=t.active===false;await set(ref(db,"publicConfig/sponsorTasks"),st.sponsors);await bumpVer();renderSponsors()});
+    const dl=document.createElement("button");dl.className="px-2.5 py-1 rounded-[8px] bg-[#3a1616] text-[#fca5a5] text-[10.5px] font-bold";dl.textContent="Del";
+    dl.onclick=()=>{if(confirm(`Delete sponsor offer "${t.title}"?`))runGuarded(dl,async()=>{st.sponsors.splice(i,1);await set(ref(db,"publicConfig/sponsorTasks"),st.sponsors);await bumpVer();renderSponsors()})};
+    ac.append(tg,dl);c.appendChild(ac);w.appendChild(c);
+  });
+};
+$("addSponsorForm").onsubmit=(e)=>{e.preventDefault();runGuarded($("addSponsorBtn"),async()=>{
+  st.sponsors.unshift({id:`sp_${Date.now().toString(36)}`,title:$("spTitle").value.trim(),sub:"Sponsor offer",reward:Math.max(.5,Math.min(100,+$("spReward").value||1)),url:$("spUrl").value.trim(),active:true});
+  await set(ref(db,"publicConfig/sponsorTasks"),st.sponsors);await bumpVer();e.target.reset();renderSponsors();alertMsg("Sponsor offer published!");
+})};
+
+const renderCodes=()=>{
+  const w=$("adminCodesList");w.innerHTML="";
+  Object.entries(st.codes||{}).forEach(([cd,c])=>{
+    const el=document.createElement("div");el.className="card rounded-[13px] px-3.5 py-2.5 flex justify-between items-center gap-2 text-[12px]";
+    el.innerHTML=`<span class="truncate"><strong class="text-[#f4c842] tracking-wider">${esc(cd)}</strong> <span class="text-[#a8a08e] tnum">· ${Number(c.reward||0)} PKR · ${Number(c.usedCount||0)}/${c.maxUses||"∞"}</span></span>`;
+    const ac=document.createElement("div");ac.className="flex items-center gap-2 shrink-0";
+    const tg=document.createElement("button");tg.className=`toggle ${c.active?"on":""}`;
+    tg.onclick=()=>runGuarded(tg,async()=>{const n=!c.active;await set(ref(db,`secretCodes/${cd}/active`),n);st.codes[cd].active=n;renderCodes()});
+    const dl=document.createElement("button");dl.className="px-2.5 py-1 rounded-[8px] bg-[#3a1616] text-[#fca5a5] text-[10.5px] font-bold";dl.textContent="Del";
+    dl.onclick=()=>{if(confirm(`Delete code "${cd}"?`))runGuarded(dl,async()=>{await remove(ref(db,`secretCodes/${cd}`));delete st.codes[cd];renderCodes()})};
+    ac.append(tg,dl);el.appendChild(ac);w.appendChild(el);
+  });
+};
+$("createCodeForm").onsubmit=(e)=>{e.preventDefault();runGuarded($("createCodeBtn"),async()=>{
+  const c=$("newCodeName").value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g,""),rw=+$("newCodeReward").value||0,mx=Math.max(0,+$("newCodeMaxUses").value||0);
+  if(c.length<3||rw<=0||rw>500)return alertMsg("Invalid code or reward (1–500 PKR).");
+  const o={reward:rw,maxUses:mx,usedCount:0,active:true,createdAt:Date.now()};
+  await set(ref(db,`secretCodes/${c}`),o);st.codes[c]=o;e.target.reset();renderCodes();alertMsg("Promo code created!");
+})};
+
+function renderUsers(){
+  const q=$("userSearchInput").value.trim().toLowerCase(),w=$("usersList");w.innerHTML="";
+  Object.entries(st.users).map(([uid,u])=>({uid,...u})).filter(u=>!q||(u.username||"").toLowerCase().includes(q)||(u.email||"").toLowerCase().includes(q)||String(u.inviteCode||"").includes(q)).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).forEach(u=>{
+    const pro=Number(u.proUntil||0)>Date.now(),c=document.createElement("div");c.className="card rounded-[15px] p-3 flex justify-between items-center gap-2 text-[12px]";
+    c.innerHTML=`<div class="min-w-0 pr-1"><div class="font-bold text-white truncate flex items-center gap-1.5">${pro?'<span class="px-1.5 py-0.5 rounded bg-[#f4c842] text-[#141006] text-[8px] font-extrabold">PRO</span>':""}<span>${esc(u.username)}</span>${u.banned?'<span class="px-1.5 py-0.5 rounded bg-[#4a181a] text-[#fca5a5] text-[8px] font-extrabold">BANNED</span>':""}</div><div class="text-[10.5px] text-[#9b9382] truncate">${esc(u.email)} · ID:${esc(u.inviteCode)}</div><div class="text-[10.5px] text-[#f4c842] tnum font-semibold mt-0.5">Bal: ${r2(u.balance||0)} · Team: ${Number(u.teamSize||0)} · Act: ${Number(u.activeTeamCount||0)} · Spins: ${Number(u.totalSpins||0)}</div></div>`;
+    const b=document.createElement("button");b.className="gold-btn px-3.5 py-2 rounded-[10px] text-[11px] font-extrabold shrink-0";b.textContent="Manage";b.onclick=()=>openUser(u.uid);c.appendChild(b);w.appendChild(c);
+  });
+}
+
+async function openUser(uid){
+  const u=st.users[uid];if(!u)return;st.editUid=uid;
+  $("muName").textContent=`${Number(u.proUntil||0)>Date.now()?"[PRO] ":""}${u.username}`;
+  $("muMeta").textContent=`${u.email} · ID:${u.inviteCode} · Pro: ${Number(u.proUntil||0)>Date.now()?new Date(u.proUntil).toLocaleDateString():"No"}`;
+  $("muBalance").value=r2(u.balance||0);$("muTodayInc").value=r2(u.todayIncome||0);$("muTeamRev").value=r2(u.teamRevenue||0);$("muExtraSpins").value=+u.extraSpins||0;$("muTotalSpins").value=+u.totalSpins||0;$("muTotalWd").value=+u.totalWithdrawn||0;$("muActiveTeam").value=+u.activeTeamCount||0;$("muFirstWdCount").value=+u.firstWithdrawCount||0;
+  setTg($("muBanToggle"),!!u.banned);$("muBanReason").value=u.banReason||"";$("muAccountsList").textContent="Loading saved accounts...";openM("userModal");
+  const s=await get(ref(db,`userAccounts/${uid}`)).catch(()=>null);
+  $("muAccountsList").innerHTML='<span class="sec-lbl mb-1">Linked Payment Accounts</span>';
+  if(s?.exists())s.forEach(c=>{const a=c.val(),d=document.createElement("div");d.className="tnum";d.textContent=`${a.bankCode} | ${a.account} | ${a.name}`;$("muAccountsList").appendChild(d)});
+  else $("muAccountsList").innerHTML+='<div class="text-[#8e8777]">None saved.</div>';
+}
+
+$("muSaveBalancesBtn").onclick=()=>runGuarded($("muSaveBalancesBtn"),async()=>{
+  const uid=st.editUid;if(!uid)return;
+  const p={balance:Math.max(0,r2($("muBalance").value)),todayIncome:Math.max(0,r2($("muTodayInc").value)),teamRevenue:Math.max(0,r2($("muTeamRev").value)),extraSpins:Math.max(0,Math.floor(+$("muExtraSpins").value)),totalSpins:Math.max(0,Math.floor(+$("muTotalSpins").value)),totalWithdrawn:Math.max(0,r2($("muTotalWd").value)),activeTeamCount:Math.max(0,Math.floor(+$("muActiveTeam").value)),firstWithdrawCount:Math.max(0,Math.floor(+$("muFirstWdCount").value))};
+  await update(ref(db,`users/${uid}`),p);Object.assign(st.users[uid],p);renderUsers();alertMsg("User stats updated!");
+});
+$("muGrantProBtn").onclick=()=>runGuarded($("muGrantProBtn"),async()=>{const uid=st.editUid;if(!uid)return;const nu=Math.max(Date.now(),Number(st.users[uid].proUntil||0))+30*864e5;await set(ref(db,`users/${uid}/proUntil`),nu);st.users[uid].proUntil=nu;alertMsg("Pro +30d granted!");openUser(uid)});
+$("muRevokeProBtn").onclick=()=>runGuarded($("muRevokeProBtn"),async()=>{const uid=st.editUid;if(!uid)return;await set(ref(db,`users/${uid}/proUntil`),0);st.users[uid].proUntil=0;alertMsg("Pro removed.");openUser(uid)});
+$("muSendNoticeBtn").onclick=()=>runGuarded($("muSendNoticeBtn"),async()=>{const uid=st.editUid;if(!uid)return;const m=$("muNoticeMsg").value.trim();if(!m)return alertMsg("Write a message first.");await set(ref(db,`users/${uid}/personalNotice`),{id:`pn_${Date.now()}`,title:$("muNoticeTitle").value.trim()||"Notice",message:m});$("muNoticeMsg").value="";alertMsg("Personal notice sent!")});
+$("muSaveBanBtn").onclick=()=>runGuarded($("muSaveBanBtn"),async()=>{const uid=st.editUid;if(!uid)return;const banned=isOn($("muBanToggle")),banReason=$("muBanReason").value.trim();await update(ref(db,`users/${uid}`),{banned,banReason});Object.assign(st.users[uid],{banned,banReason});renderUsers();alertMsg("Ban status saved!")});
+
+// Settings saves (all guarded + local cfg synced!)
+$("savePaymentsBtn").onclick=()=>runGuarded($("savePaymentsBtn"),async()=>{const payments={jazzcashNumber:$("cfgPayJC").value.trim(),easypaisaNumber:$("cfgPayEP").value.trim(),accountName:$("cfgPayName").value.trim()||"Kuzbix Official",proPrice:Math.max(10,+$("cfgProPrice").value||150)};await set(ref(db,"publicConfig/payments"),payments);st.cfg.payments=payments;await bumpVer();alertMsg("Payment details saved!")});
+$("saveHomeCfgBtn").onclick=()=>runGuarded($("saveHomeCfgBtn"),async()=>{const home={banners:[1,2,3,4].map(n=>$(`cfgBanner${n}`).value.trim()).filter(Boolean),bannerLinks:[1,2,3,4].map(n=>$(`cfgBLink${n}`).value.trim()),taskSectionTitle:$("cfgTaskSectionTitle").value.trim()||"Kuzbix Tasks"};await set(ref(db,"publicConfig/home"),home);st.cfg.home=home;await bumpVer();alertMsg("Banners saved!")});
+$("saveGeneralBtn").onclick=()=>runGuarded($("saveGeneralBtn"),async()=>{const general={appName:$("cfgAppName").value.trim()||"Kuzbix",tagline:$("cfgTagline").value.trim(),logoUrl:$("cfgLogoUrl").value.trim()||DEF_LOGO,adSmartLink:$("cfgAdSmartLink").value.trim()||DEF_AD,whatsappNumber:$("cfgWhatsApp").value.trim(),telegramUsername:$("cfgTelegram").value.trim().replace(/^@/,""),signupBonusEnabled:isOn($("cfgBonusToggle")),signupBonusAmount:Math.max(0,+$("cfgBonusAmt").value||0)};await set(ref(db,"publicConfig/general"),general);st.cfg.general=general;await bumpVer();alertMsg("General config saved!")});
+$("saveNoticeBtn").onclick=()=>runGuarded($("saveNoticeBtn"),async()=>{const notice={enabled:isOn($("cfgNoticeToggle")),id:`n_${Date.now()}`,title:$("cfgNoticeTitle").value.trim(),message:$("cfgNoticeMsg").value.trim(),btnText:$("cfgNoticeBtnText").value.trim(),btnUrl:$("cfgNoticeBtnUrl").value.trim()};await set(ref(db,"publicConfig/notice"),notice);st.cfg.notice=notice;await bumpVer();alertMsg("Announcement pushed!")});
+$("saveMaintBtn").onclick=()=>runGuarded($("saveMaintBtn"),async()=>{const m={enabled:isOn($("cfgMaintToggle")),title:$("cfgMaintTitle").value.trim(),message:$("cfgMaintMsg").value.trim()};await set(ref(db,"publicConfig/maintenance"),m);st.cfg.maintenance=m;await bumpVer();alertMsg("Maintenance saved!")});
+$("saveWithdrawCfgBtn").onclick=()=>runGuarded($("saveWithdrawCfgBtn"),async()=>{const w={enabled:isOn($("cfgWithdrawToggle")),pauseMessage:$("cfgWithdrawPauseMsg").value.trim(),paymentTimeText:$("cfgPaymentTime").value.trim()};await set(ref(db,"publicConfig/withdraw"),w);st.cfg.withdraw=w;await bumpVer();alertMsg("Withdraw settings saved!")});
+$("quickMaintToggle").onclick=()=>runGuarded($("quickMaintToggle"),async()=>{const n=!(st.cfg.maintenance?.enabled);await set(ref(db,"publicConfig/maintenance/enabled"),n);(st.cfg.maintenance||={}).enabled=n;await bumpVer();renderAll()});
+$("quickWithdrawToggle").onclick=()=>runGuarded($("quickWithdrawToggle"),async()=>{const n=st.cfg.withdraw?.enabled===false;await set(ref(db,"publicConfig/withdraw/enabled"),n);(st.cfg.withdraw||={}).enabled=n;await bumpVer();renderAll()});
+$("quickBonusToggle").onclick=()=>runGuarded($("quickBonusToggle"),async()=>{const n=st.cfg.general?.signupBonusEnabled===false;await set(ref(db,"publicConfig/general/signupBonusEnabled"),n);(st.cfg.general||={}).signupBonusEnabled=n;await bumpVer();renderAll()});
+
+document.querySelectorAll(".nav-btn").forEach(b=>b.onclick=async()=>{
+  const t=b.dataset.tab;st.tab=t;
+  document.querySelectorAll(".nav-btn").forEach(x=>x.classList.remove("active"));b.classList.add("active");
+  document.querySelectorAll(".tab-view").forEach(v=>{v.classList.add("hidden");v.classList.remove("flex")});
+  const tv=$(`tab-${t}`);tv.classList.remove("hidden");tv.classList.add("flex");
+  if(t==="users"&&!st.usersOk)await loadUsers(false,false);
+});
+document.querySelectorAll("[data-pfilter]").forEach(p=>p.onclick=async()=>{
+  document.querySelectorAll("[data-pfilter]").forEach(x=>x.classList.remove("active"));p.classList.add("active");
+  st.pFilter=p.dataset.pfilter;
+  $("payoutHintText").textContent=st.pFilter==="Pending"?"Pending queue · PRO first":"Latest 60 from withdrawHistory";
+  if(st.pFilter!=="Pending"&&!st.histOk)await loadHist(false);
+  renderPayouts();
+});
+document.querySelectorAll("[data-rfilter]").forEach(p=>p.onclick=()=>{
+  document.querySelectorAll("[data-rfilter]").forEach(x=>x.classList.remove("active"));p.classList.add("active");
+  st.rFilter=p.dataset.rfilter;renderReviews();
+});
+$("toggleRevHistBtn").onclick=()=>runGuarded($("toggleRevHistBtn"),async()=>{if(st.revShowAll)await loadBoot();else await loadReviewHistory()});
+$("syncLegacyPendingBtn").onclick=()=>{if(confirm("Run one-time legacy migration into withdrawHistory & pendingWithdrawals? (High read cost on large DBs)"))runGuarded($("syncLegacyPendingBtn"),migrateLegacyWithdrawals)};
+$("scanStatsBtn").onclick=()=>{if(confirm("Scan all users once for exact count? (High read cost on large DBs)"))runGuarded($("scanStatsBtn"),()=>loadUsers(true,true))};
+$("userSearchInput").oninput=renderUsers;
+$("userDbSearchBtn").onclick=()=>runGuarded($("userDbSearchBtn"),async()=>{
+  const r=$("userSearchInput").value.trim();if(!r)return loadUsers(false,false);
+  const s=/^\d{8}$/.test(r)?await get(query(ref(db,"users"),orderByChild("inviteCode"),equalTo(r))):r.includes("@")?await get(query(ref(db,"users"),orderByChild("email"),equalTo(r.toLowerCase()))):null;
+  if(!s)return alertMsg("Enter an 8-digit ID or email.");if(!s.exists())return alertMsg("User not found.");
+  s.forEach(c=>st.users[c.key]=c.val());st.usersOk=true;renderUsers();
+});
+$("userLoadAllBtn").onclick=()=>runGuarded($("userLoadAllBtn"),()=>loadUsers(true,true));
+$("refreshTabBtn").onclick=()=>{
+  const b=$("refreshTabBtn");
+  runGuarded(b,async()=>{
+    if(st.tab==="users")await loadUsers(st.usersAll,true);
+    else if(st.tab==="payouts"&&st.pFilter!=="Pending")await loadHist(true);
+    else if(st.tab==="reviews"&&st.revShowAll)await loadReviewHistory();
+    else await loadBoot();
+    alertMsg("Refreshed!");
+  });
+};
+$("adminLogoutBtn").onclick=()=>signOut(auth);
+$("adminLoginForm").onsubmit=(e)=>{e.preventDefault();runGuarded($("adminLoginBtn"),async()=>{await signInWithEmailAndPassword(auth,$("adminEmail").value.trim(),$("adminPass").value)})};
+
+onAuthStateChanged(auth,async u=>{
+  if(!u){$("loader").classList.add("hidden");$("adminApp").classList.add("hidden");$("loginView").classList.remove("hidden");$("loginView").classList.add("flex");return}
+  const s=await get(ref(db,`admins/${u.uid}`)).catch(()=>null);
+  if(!s?.exists()||s.val()!==true){await signOut(auth);return alertMsg("Unauthorized: Not an admin.")}
+  $("loader").classList.add("hidden");$("loginView").classList.add("hidden");$("adminApp").classList.remove("hidden");$("adminApp").classList.add("flex");
+  await loadBoot();
+});
+</script>
+</body>
+</html>
