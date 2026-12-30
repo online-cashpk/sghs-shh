@@ -1359,7 +1359,7 @@ const DEF_LOGO="https://i.ibb.co/Fqy571X9/img-kuzbix-icon-full.png",WA_CH="https
 const DEF_BANNERS=["https://i.ibb.co/jPjP5sTq/58e3a134-0e03-4d37-b7fc-282383df8659.jpg","https://i.ibb.co/rG2KNSg6/What-Happens-If-You-Start-Today.jpg","https://i.ibb.co/rK4N0mtT/Start-Earning-or-Stay-Where-You-Are.jpg","https://i.ibb.co/0VhXr9zP/SUCCESSFUL.jpg"];
 const FREE_SPINS=3,MAX_AD_SPINS=5,MAX_ACCOUNTS=5,MAX_DAILY_REQS=2,BOX_CD=7200000,MIN_WD=500,FEES={500:25,1000:30,2000:60,5000:150},WEEK_MS=604800000;
 const MINI_CACHE_TTL=1800000,PROFILE_SYNC_COOLDOWN=90000,COMM_CHECK_TTL=300000;
-const SPIN_PRIZES=[{label:"Rs.0.5",amount:.5,weight:30,bg:"#2b210e",text:"#ffe07d"},{label:"Rs.100",amount:100,weight:.05,bg:"#0f3d28",text:"#57f29d"},{label:"Try Again",amount:0,weight:44,bg:"#1c1914",text:"#d1cbc0"},{label:"Rs.10",amount:10,weight:.4,bg:"#132c52",text:"#7cc4ff"},{label:"Rs.1",amount:1,weight:21,bg:"#e8b62b",text:"#1a1306"},{label:"Rs.250",amount:250,weight:.02,bg:"#4e141e",text:"#ff8c9e"},{label:"Rs.2",amount:2,weight:4.5,bg:"#3b2708",text:"#ffc94d"},{label:"Rs.50",amount:50,weight:.03,bg:"#2d154a",text:"#d39bff"}];
+const SPIN_PRIZES=[{label:"Rs.0.5",amount:.5,weight:30,bg:"#2b210e",text:"#ffe07d"},{label:"Rs.100",amount:100,weight:.05,bg:"#0f3d28",text:"#57f29d"},{label:"Try Again",amount:0,weight:44,bg:"#1c1914",text:"#d1cbc0"},{label:"Rs.10",amount:10,weight:.4,bg:"#132c52",text:"#7cc4ff"},{label:"Rs.1",amount:1,weight:21,bg:"#10383a",text:"#5eead4"},{label:"Rs.250",amount:250,weight:.02,bg:"#4e141e",text:"#ff8c9e"},{label:"Rs.2",amount:2,weight:4.5,bg:"#3b2708",text:"#ffc94d"},{label:"Rs.50",amount:50,weight:.03,bg:"#2d154a",text:"#d39bff"}];
 const TASKS=[
   {key:"wa_channel",title:"Follow WhatsApp Channel",sub:"Daily secret codes & updates",rewardText:"+5 PKR",cash:5,spins:0,target:1,url:WA_CH,icon:"WA"},
   {key:"active_team_5",title:"5 Active Friends Challenge",sub:"Each friend completes 10+ spins",rewardText:"+35 PKR",cash:35,spins:0,target:5,icon:"PRO"},
@@ -1920,16 +1920,21 @@ $("adClaimRewardBtn").onclick=async()=>{
     try{
       const dt=pkNow();
       if(m.mode==="spin"){
-        const r=await runTransaction(ref(db,`userDailyAdSpins/${S.uid}/${dt.date}`),c=>{
-          const n=c?Number(c.count||0):0;
-          if(n>=MAX_AD_SPINS)return;
-          return{count:n+1,lastAt:Date.now()};
+        const adSnap=await get(ref(db,`userDailyAdSpins/${S.uid}/${dt.date}`));
+        const curAd=adSnap.exists()?Number(adSnap.val().count||0):0;
+        if(curAd>=MAX_AD_SPINS){
+          clearAd();S.adMeta=null;S.adSpinsTd=MAX_AD_SPINS;saveMiniCache();renderSpin();closeM("adVerifyModal");
+          return alertMsg("Daily limit reached (5/5).");
+        }
+        const exSnap=await get(ref(db,`users/${S.uid}/extraSpins`));
+        const curEx=Math.max(0,Number(exSnap.val()||0));
+        await update(ref(db),{
+          [`userDailyAdSpins/${S.uid}/${dt.date}`]:{count:curAd+1,lastAt:Date.now()},
+          [`users/${S.uid}/extraSpins`]:curEx+1
         });
         clearAd();S.adMeta=null;
-        if(!r.committed){S.adSpinsTd=MAX_AD_SPINS;saveMiniCache();renderSpin();closeM("adVerifyModal");return alertMsg("Daily limit reached.")}
-        await update(ref(db,`users/${S.uid}`),{extraSpins:increment(1)});
-        S.adSpinsTd=Number(r.snapshot.val().count||1);
-        S.p.extraSpins=Number(S.p.extraSpins||0)+1;
+        S.adSpinsTd=curAd+1;
+        S.p.extraSpins=curEx+1;
         saveMiniCache();
         closeM("adVerifyModal");renderSpin();renderMini();sOk();alertMsg("+1 Bonus Spin added!");
       }else if(m.mode==="box"){
@@ -2389,27 +2394,42 @@ async function openSpin(){
   renderSpin();showV("page-spin");buildBulbs();requestAnimationFrame(()=>drawWheel(S.angle));
 }
 
-// Fixed doSpin(): parallel atomic write + honest error handling (no fake win popups!)
+// Fixed doSpin(): uses direct server get() + update() (fixes silent transaction abort without onValue!)
 async function doSpin(){
   if(S.spinBusy||!S.uid)return;
   aCtx();
   if(totSp()<=0)return adL()>0?$("watchAdSpinBtn").click():switchTab("team");
-  const td=pkNow().date,useD=dLeft()>0;
+  const td=pkNow().date;
+  let useD=false;
   S.spinBusy=true;renderSpin();
   try{
-    if(useD){
-      const r=await runTransaction(ref(db,`userDailySpins/${S.uid}/${td}`),c=>{const n=c?(typeof c.count==="number"?c.count:1):0;if(n>=FREE_SPINS)return;return{count:n+1,usedAt:Date.now()}});
-      if(!r.committed){S.spinsTd=FREE_SPINS;saveMiniCache();S.spinBusy=false;renderSpin();return}
-      S.spinsTd=Number(r.snapshot.val().count||1);
+    // Read fresh spin counts from server (prevents null-cache abort & stale UI)
+    const [dsSnap,exSnap]=await Promise.all([
+      get(ref(db,`userDailySpins/${S.uid}/${td}`)),
+      get(ref(db,`users/${S.uid}/extraSpins`))
+    ]);
+    const curDs=dsSnap.exists()?(typeof dsSnap.val().count==="number"?dsSnap.val().count:1):0;
+    const curEx=Math.max(0,Number(exSnap.val()||0));
+    S.spinsTd=curDs;
+    S.p.extraSpins=curEx;
+
+    if(curDs<FREE_SPINS){
+      useD=true;
+      await update(ref(db),{[`userDailySpins/${S.uid}/${td}`]:{count:curDs+1,usedAt:Date.now()}});
+      S.spinsTd=curDs+1;
+    }else if(curEx>0){
+      useD=false;
+      await update(ref(db),{[`users/${S.uid}/extraSpins`]:curEx-1});
+      S.p.extraSpins=curEx-1;
     }else{
-      const r=await runTransaction(ref(db,`users/${S.uid}/extraSpins`),c=>{const v=Number(c||0);return v<=0?undefined:v-1});
-      if(!r.committed){S.spinBusy=false;renderSpin();return}
-      S.p.extraSpins=Number(r.snapshot.val()||0);
+      saveMiniCache();
+      S.spinBusy=false;renderSpin();
+      return alertMsg("No spins left right now! Watch an ad or invite friends for +1 spin.");
     }
     saveMiniCache();
-  }catch{
+  }catch(err){
     S.spinBusy=false;renderSpin();
-    return alertMsg("Network error! Please check your internet and try again.");
+    return alertMsg(`Spin error: ${err?.code||"check internet & try again"}`);
   }
 
   let rw=Math.random()*SPIN_PRIZES.reduce((s,p)=>s+p.weight,0),idx=2;
