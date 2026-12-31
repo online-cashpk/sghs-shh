@@ -838,7 +838,7 @@ tailwind.config = {
   </section>
 
   <div class="flex justify-between items-center mb-2.5">
-    <h3 class="text-[14px] font-bold text-white">Team Members</h3>
+    <h3 id="teamMembersHeading" class="text-[14px] font-bold text-white">Team Members</h3>
     <button id="teamMoreBtn" class="text-[#f4c842] text-[12px] font-semibold flex items-center gap-0.5">View All<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
   </div>
   <div id="teamPreviewList" class="flex flex-col gap-2"></div>
@@ -860,7 +860,11 @@ tailwind.config = {
     <div class="rounded-[14px] border border-[#22d37b]/25 bg-[#0d2217] py-3 text-center"><div id="myActiveTeamVal" class="tnum text-[22px] font-extrabold text-[#22d37b]">0</div><div class="text-[10px] font-semibold text-[#8ed8b0]">Active (10+)</div></div>
     <div class="card-gold rounded-[14px] py-3 text-center"><div id="myTeamRevenueVal" class="tnum text-[22px] font-extrabold text-[#ffe899]">0.0</div><div class="text-[10px] font-semibold text-[#a59d8a]">Revenue</div></div>
   </section>
-  <section id="myTeamListContainer" class="flex-1 flex flex-col gap-2 px-4 py-4"></section>
+  <div id="teamLoadAllWrap" class="hidden px-4 pt-3 pb-1 text-center">
+    <div id="teamShowingText" class="text-[11px] text-[#9e9686] mb-2"></div>
+    <button id="loadAllTeamBtn" class="outline-gold-btn w-full h-[42px] rounded-[12px] text-[12.5px] font-bold">Load All Members</button>
+  </div>
+  <section id="myTeamListContainer" class="flex-1 flex flex-col gap-2 px-4 pt-4 pb-8"></section>
 </div>
 
 <!-- WALLET -->
@@ -1317,7 +1321,7 @@ tailwind.config = {
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getDatabase, ref, get, push, update, runTransaction, query, limitToLast, increment } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+import { getDatabase, ref, get, push, update, runTransaction, query, orderByChild, limitToLast, increment } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
 const app=initializeApp({apiKey:"AIzaSyDPsvFOM28ROdJP8U9SUT_LiDjd9s_ftS0",authDomain:"kuzbix-a3d57.firebaseapp.com",databaseURL:"https://kuzbix-a3d57-default-rtdb.firebaseio.com",projectId:"kuzbix-a3d57",storageBucket:"kuzbix-a3d57.firebasestorage.app",messagingSenderId:"259849114480",appId:"1:259849114480:web:791f483b7da4af7899b5b5"});
 const auth=getAuth(app),db=getDatabase(app);
@@ -1381,7 +1385,7 @@ const urlInv=(new URLSearchParams(location.search).get("invite")||"").trim().mat
 const S={
   cfg:structuredClone(DEF_CFG),bKey:"",uid:null,p:null,reg:false,
   lastProfileSyncAt:0,commCheckedAt:0,pendingComms:[],
-  acc:[],accOk:false,team:[],teamOk:false,teamFull:false,tx:[],txOk:false,txFull:false,spLogs:[],spLogsOk:false,
+  acc:[],accOk:false,team:[],teamOk:false,teamFull:false,teamAll:false,tx:[],txOk:false,txFull:false,spLogs:[],spLogsOk:false,
   tClaims:{},sClaims:{},myAds:[],adsOk:false,myViral:[],virOk:false,myPro:[],proOk:false,
   locks:{ad:false,pro:false,viral:false},
   spinsTd:0,adSpinsTd:0,missionDone:false,quizDone:false,checkedIn:false,ciStreak:0,boxAt:0,
@@ -2634,11 +2638,37 @@ const loadAcc=async(fc=false)=>{
   S.acc=l;S.accOk=true;
   if(!S.confAcc&&l.length)S.confAcc=l[0].account;
 };
-const loadTeam=async(fl=false,fc=false)=>{
-  if(!S.uid||(!fc&&((fl&&S.teamFull)||(!fl&&S.teamOk))))return;
-  const s=await get(query(ref(db,`userTeam/${S.uid}`),limitToLast(fl?50:20))),l=[];
-  if(s.exists()){s.forEach(c=>l.push(c.val()));l.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))}
-  S.team=l;S.teamOk=true;if(fl)S.teamFull=true;
+const loadTeam=async(fl=false,fc=false,all=false)=>{
+  if(!S.uid)return;
+  const stale=S.p&&Number(S.p.teamSize||0)>S.team.length&&!S.teamAll;
+  if(!fc&&!all&&!stale&&((fl&&S.teamFull)||(!fl&&S.teamOk)))return;
+  const base=ref(db,`userTeam/${S.uid}`);
+  try{
+    let s,lim=fl?100:20;
+    if(all){
+      s=await get(base);
+    }else{
+      s=await get(query(base,orderByChild("createdAt"),limitToLast(lim))).catch(()=>get(base));
+    }
+    const l=[];
+    if(s?.exists()){
+      s.forEach(c=>{
+        const v=c.val();
+        if(v&&typeof v==="object")l.push({uid:c.key,...v});
+      });
+      l.sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
+    }
+    S.team=l;S.teamOk=true;
+    if(all){
+      S.teamAll=true;S.teamFull=true;
+    }else{
+      S.teamFull=!!fl;
+      const ts=Number(S.p?.teamSize||0);
+      S.teamAll=l.length<lim||(ts>0&&l.length>=ts);
+    }
+  }catch{
+    alertMsg("Could not load team members. Please try again.");
+  }
 };
 const loadTx=async(fl=false,fc=false)=>{
   if(!S.uid||(!fc&&((fl&&S.txFull)||(!fl&&S.txOk))))return;
@@ -2703,14 +2733,24 @@ function syncUI(){
     pr.innerHTML=fl.innerHTML='<div class="card rounded-[14px] text-center text-[12px] text-[#9e9686] py-6">No team members yet. Share your invite link to earn!</div>';
   }else{
     const mk=m=>{
+      const uname=String(m?.username||"Member"),code=String(m?.inviteCode||"--------");
       const r=document.createElement("div");
       r.className="card-gold rounded-[14px] px-3.5 py-2.5 flex justify-between items-center text-[12.5px]";
-      const init=esc((m.username||"M")[0].toUpperCase());
-      r.innerHTML=`<div class="flex items-center gap-2.5 min-w-0"><div class="w-9 h-9 rounded-full bg-[#2b220f] border border-[#f4c842]/35 text-[#ffe899] font-extrabold text-[13px] flex items-center justify-center shrink-0">${init}</div><div class="min-w-0"><div class="font-bold text-white truncate flex items-center gap-1.5"><span>${esc(m.username)}</span>${m.isActive?'<span class="px-1.5 py-0.5 rounded bg-[#22d37b]/15 text-[8.5px] text-[#22d37b] font-extrabold">ACTIVE</span>':""}</div><div class="text-[10px] text-[#9d9582] tnum">ID:${esc(m.inviteCode)}</div></div></div><strong class="tnum text-[#22d37b] shrink-0">+${r2(m.revenue||0).toFixed(1)}</strong>`;
+      const init=esc((uname[0]||"M").toUpperCase());
+      r.innerHTML=`<div class="flex items-center gap-2.5 min-w-0"><div class="w-9 h-9 rounded-full bg-[#2b220f] border border-[#f4c842]/35 text-[#ffe899] font-extrabold text-[13px] flex items-center justify-center shrink-0">${init}</div><div class="min-w-0"><div class="font-bold text-white truncate flex items-center gap-1.5"><span>${esc(uname)}</span>${m?.isActive?'<span class="px-1.5 py-0.5 rounded bg-[#22d37b]/15 text-[8.5px] text-[#22d37b] font-extrabold">ACTIVE</span>':""}</div><div class="text-[10px] text-[#9d9582] tnum">ID:${esc(code)}</div></div></div><strong class="tnum text-[#22d37b] shrink-0">+${r2(m?.revenue||0).toFixed(1)}</strong>`;
       return r;
     };
-    S.team.slice(0,4).forEach(m=>pr.appendChild(mk(m)));
-    S.team.forEach(m=>fl.appendChild(mk(m)));
+    const pf=document.createDocumentFragment(),ff=document.createDocumentFragment();
+    S.team.slice(0,10).forEach(m=>pf.appendChild(mk(m)));
+    S.team.forEach(m=>ff.appendChild(mk(m)));
+    pr.appendChild(pf);fl.appendChild(ff);
+  }
+  const mh=$("teamMembersHeading");if(mh)mh.textContent=`Team Members (${ts})`;
+  const law=$("teamLoadAllWrap"),lst=$("teamShowingText");
+  if(law&&lst){
+    const more=!S.teamAll&&(ts>S.team.length||S.team.length>=100);
+    law.classList.toggle("hidden",!more);
+    if(more)lst.textContent=`Showing ${S.team.length} of ${Math.max(ts,S.team.length)} members`;
   }
   renderMini();
 }
@@ -2739,7 +2779,7 @@ async function switchTab(tb){
   if(S.cfg.maintenance?.enabled)return showMaint();
   if(S.p?.banned)return showBan(S.p.banReason);
   if((tb==="team"&&!S.teamOk)||(tb==="wallet"&&!S.txOk))await withL("Loading...",()=>tb==="team"?Promise.all([loadTeam(),loadPendingComm()]):loadTx());
-  else if(tb==="team")loadPendingComm(false);
+  else if(tb==="team"){if(S.p&&Number(S.p.teamSize||0)>S.team.length&&!S.teamAll)await withL("Loading...",()=>loadTeam(false,false,false));loadPendingComm(false);}
   S.lastTab=tb;showV(`page-${tb}`);$("bottomNav").classList.remove("hidden");
   document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("active",n.dataset.tab===tb));
   syncUI();renderTasks();
@@ -2923,7 +2963,7 @@ $("walletRefreshBtn").onclick=async()=>{
 };
 $("teamTabRefreshBtn").onclick=async()=>{
   btnCooldown($("teamTabRefreshBtn"),4000);
-  await withL("Refreshing...",async()=>{await fetchProfile(true);await loadTeam(false,true);await loadPendingComm(true);syncUI()});
+  await withL("Refreshing...",async()=>{await fetchProfile(true);await loadTeam(!!S.teamFull,true,!!S.teamAll);await loadPendingComm(true);syncUI()});
   alertMsg("Team synced!");
 };
 $("adRefreshBtn").onclick=async()=>{btnCooldown($("adRefreshBtn"),4000);await openAdvertise(true);alertMsg("Campaigns updated!")};
@@ -2957,8 +2997,9 @@ document.querySelectorAll("[data-open-modal]").forEach(e=>e.onclick=()=>openM(e.
 document.querySelectorAll("[data-close-modal]").forEach(e=>e.onclick=()=>closeM(e.dataset.closeModal));
 document.querySelectorAll("[data-open-withdrawal]").forEach(e=>e.onclick=()=>openWd(e.dataset.openWithdrawal));
 document.querySelectorAll("[data-open-withdraw-accounts]").forEach(e=>e.onclick=async()=>{S.lastTab=e.dataset.openWithdrawAccounts;if(!S.accOk)await withL("Loading...",()=>loadAcc(false));syncUI();openM("withdrawAccountModal")});
-$("teamMoreBtn").onclick=async()=>{await withL("Loading...",()=>loadTeam(true,false));syncUI();showV("page-my-team")};
-$("myTeamRefreshBtn").onclick=async()=>{btnCooldown($("myTeamRefreshBtn"),4000);await withL("Refreshing...",()=>loadTeam(true,true));syncUI()};
+$("teamMoreBtn").onclick=async()=>{await withL("Loading...",()=>loadTeam(true,false,!!S.teamAll));syncUI();showV("page-my-team")};
+$("loadAllTeamBtn").onclick=async()=>{btnCooldown($("loadAllTeamBtn"),4000);await withL("Loading all...",()=>loadTeam(true,true,true));syncUI();alertMsg(`Showing all ${S.team.length} members!`)};
+$("myTeamRefreshBtn").onclick=async()=>{btnCooldown($("myTeamRefreshBtn"),4000);await withL("Refreshing...",()=>loadTeam(true,true,!!S.teamAll));syncUI();alertMsg("Team refreshed!")};
 $("walletMoreBtn").onclick=async()=>{await withL("Loading...",()=>loadTx(true,false));S.txFilter="all";document.querySelectorAll("[data-tx-filter]").forEach(x=>x.classList.toggle("active",x.dataset.txFilter==="all"));renderTx();showV("page-transactions")};
 $("txRefreshBtn").onclick=async()=>{btnCooldown($("txRefreshBtn"),4000);await withL("Refreshing...",()=>loadTx(true,true));renderTx()};
 $("mineTermsBtn").onclick=()=>{S.termsFrom="mine";showV("page-terms")};
@@ -3027,7 +3068,7 @@ const logout=async()=>{
   stopAd();stopQT();clearAd();
   await withL("Logging out...",()=>signOut(auth));
   S.uid=null;S.p=null;S.lastProfileSyncAt=0;S.commCheckedAt=0;S.pendingComms=[];
-  S.acc=[];S.accOk=false;S.team=[];S.teamOk=false;S.teamFull=false;
+  S.acc=[];S.accOk=false;S.team=[];S.teamOk=false;S.teamFull=false;S.teamAll=false;
   S.tx=[];S.txOk=false;S.txFull=false;S.spLogs=[];S.spLogsOk=false;
   S.adsOk=false;S.virOk=false;S.proOk=false;S.locks={ad:false,pro:false,viral:false};
   S.wdChk="";S.wdTd=false;S.confAcc="";
