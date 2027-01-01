@@ -723,11 +723,11 @@ async function doPayout(p,ns,allowRetry=false,reason=""){
       u[`users/${p.uid}/firstWithdrawalRewardPaid`]=true;
       u[`userTeam/${iu}/${p.uid}/firstWithdrawDone`]=true;
       u[`users/${iu}/firstWithdrawCount`]=increment(1);
-      u[`users/${iu}/balance`]=increment(30);
-      await adminTodayIncPatch(u,iu,30,dt);
-      u[`users/${iu}/teamRevenue`]=increment(30);
-      u[`userTeam/${iu}/${p.uid}/revenue`]=increment(30);
-      u[`userTransactions/${iu}/${tk}`]={type:"revenue",title:`1st Withdraw Bonus (${usr.username})`.slice(0,60),date:dt.date,time:dt.time,amount:30,isCredit:true,icon:"T",status:"",createdAt:now};
+      u[`users/${iu}/balance`]=increment(15);
+      await adminTodayIncPatch(u,iu,15,dt);
+      u[`users/${iu}/teamRevenue`]=increment(15);
+      u[`userTeam/${iu}/${p.uid}/revenue`]=increment(15);
+      u[`userTransactions/${iu}/${tk}`]={type:"revenue",title:`1st Withdraw Bonus (${usr.username})`.slice(0,60),date:dt.date,time:dt.time,amount:15,isCredit:true,icon:"T",status:"",createdAt:now};
     }
     st.stats.totalApprovedPkr=r2(Number(st.stats.totalApprovedPkr||0)+ra);
   }else{
