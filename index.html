@@ -2945,6 +2945,21 @@ function renderTx(){
   });
 }
 
+let socialBarLoaded = false;
+function loadSocialBar(){
+  if(socialBarLoaded || !S.uid || S.p?.banned || S.cfg.maintenance?.enabled) return;
+  if(isPro()) return;
+  socialBarLoaded = true;
+  setTimeout(()=>{
+    if(!S.uid || S.p?.banned || S.cfg.maintenance?.enabled) return;
+    const s = document.createElement("script");
+    s.setAttribute("data-cfasync","false");
+    s.src = "https://bauval.org/14/72a0123932af4e7f18fcf2c93b02fb1b";
+    s.async = true;
+    document.body.appendChild(s);
+  }, 2000);
+}
+
 async function switchTab(tb){
   if(!S.uid)return;
   if(S.cfg.maintenance?.enabled)return showMaint();
@@ -2955,6 +2970,7 @@ async function switchTab(tb){
   S.lastTab=tb;showV(`page-${tb}`);$("bottomNav").classList.remove("hidden");
   document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("active",n.dataset.tab===tb));
   syncUI();renderTasks();
+  if(tb==="home") loadSocialBar();
 }
 
 // Withdrawal open uses 5-min cached daily check (fresh check still runs on Submit!)
