@@ -586,6 +586,12 @@ tailwind.config = {
     <svg class="shrink-0 text-[#f4c842]" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
   </button>
 
+  <!-- 300x250 Banner Ad (Home) -->
+  <div id="homeBannerAdWrap" class="hidden card rounded-[16px] py-2.5 px-1 mb-4 flex-col items-center overflow-hidden">
+    <div class="text-[9px] font-bold uppercase tracking-[1.4px] text-[#8d8574] mb-1.5">Sponsored</div>
+    <div class="ad-slot-inner w-full flex justify-center"></div>
+  </div>
+
   <!-- Sponsor Offers -->
   <div id="sponsorTasksWrap" class="hidden flex-col gap-2 mb-4">
     <div class="flex items-center gap-1.5">
@@ -765,6 +771,12 @@ tailwind.config = {
     </button>
     <button id="spinInviteBtn" class="outline-gold-btn h-[42px] rounded-[14px] text-[12.5px] font-bold">Invite Friends for +1 Bonus Spin</button>
   </div>
+  <!-- 300x250 Banner Ad (Spin) -->
+  <div id="spinBannerAdWrap" class="hidden card rounded-[16px] py-2.5 px-1 mb-4 flex-col items-center overflow-hidden">
+    <div class="text-[9px] font-bold uppercase tracking-[1.4px] text-[#8d8574] mb-1.5">Sponsored</div>
+    <div class="ad-slot-inner w-full flex justify-center"></div>
+  </div>
+
   <section class="card rounded-[16px] p-4">
     <h3 class="text-[13px] font-bold text-white mb-2">Recent Spins</h3>
     <div id="spinHistoryList" class="text-[11.5px] text-[#9e9686]">No spins yet.</div>
@@ -1323,9 +1335,13 @@ import { getDatabase, ref, get, push, update, runTransaction, query, orderByChil
 const app=initializeApp({apiKey:"AIzaSyDPsvFOM28ROdJP8U9SUT_LiDjd9s_ftS0",authDomain:"kuzbix-a3d57.firebaseapp.com",databaseURL:"https://kuzbix-a3d57-default-rtdb.firebaseio.com",projectId:"kuzbix-a3d57",storageBucket:"kuzbix-a3d57.firebasestorage.app",messagingSenderId:"259849114480",appId:"1:259849114480:web:791f483b7da4af7899b5b5"});
 const auth=getAuth(app),db=getDatabase(app);
 
-// PWA install prompt (static /manifest.json is linked in <head>)
+// PWA Service Worker + install prompt (static /manifest.json is linked in <head>)
+if("serviceWorker" in navigator && location.protocol==="https:"){
+  addEventListener("load",()=>{navigator.serviceWorker.register("/sw.js").catch(()=>{})});
+}
 let deferredPrompt=null;
-addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;const b=document.getElementById("pwaInstallBtn");b.classList.remove("hidden");b.classList.add("inline-flex")});
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;const b=document.getElementById("pwaInstallBtn");if(b){b.classList.remove("hidden");b.classList.add("inline-flex")}});
+addEventListener("appinstalled",()=>{deferredPrompt=null;const b=document.getElementById("pwaInstallBtn");if(b){b.classList.add("hidden");b.classList.remove("inline-flex")}});
 
 /* SVG Helper Icons */
 const ICO = {
@@ -2520,6 +2536,7 @@ async function openSpin(){
     }
   }
   renderSpin();showV("page-spin");buildBulbs();requestAnimationFrame(()=>drawWheel(S.angle));
+  mountBanner300("spinBannerAdWrap");
 }
 
 // Optimized doSpin(): skips 2 pre-read get()s; uses local counts + rules validation,
@@ -2945,6 +2962,40 @@ function renderTx(){
   });
 }
 
+function mountBanner300(slotId){
+  const wrap = document.getElementById(slotId);
+  if(!wrap) return;
+  if(!S.uid || S.p?.banned || S.cfg.maintenance?.enabled || isPro()){
+    wrap.classList.add("hidden");
+    wrap.classList.remove("flex");
+    return;
+  }
+  if(wrap.dataset.loaded === "1") return;
+  wrap.dataset.loaded = "1";
+  wrap.classList.remove("hidden");
+  wrap.classList.add("flex");
+  const box = wrap.querySelector(".ad-slot-inner") || wrap;
+  box.innerHTML = "";
+  const f = document.createElement("iframe");
+  f.width = "300";
+  f.height = "250";
+  f.scrolling = "no";
+  f.setAttribute("frameborder","0");
+  f.style.cssText = "border:0;overflow:hidden;width:300px;height:250px;display:block;margin:0 auto;border-radius:10px;max-width:100%;";
+  box.appendChild(f);
+  try{
+    const doc = f.contentWindow.document;
+    doc.open();
+    doc.write(
+      `<!DOCTYPE html><html><head><style>body{margin:0;padding:0;background:transparent;display:flex;justify-content:center;align-items:center;overflow:hidden;}</style></head><body>` +
+      `<script>atOptions={'key':'6d2c551103d8b2612ca69d4327c97ff3','format':'iframe','height':250,'width':300,'params':{}};<\/script>` +
+      `<script data-cfasync="false" src="https://bauval.org/22/6d2c551103d8b2612ca69d4327c97ff3"><\/script>` +
+      `</body></html>`
+    );
+    doc.close();
+  }catch{}
+}
+
 let socialBarLoaded = false;
 function loadSocialBar(){
   if(socialBarLoaded || !S.uid || S.p?.banned || S.cfg.maintenance?.enabled) return;
@@ -2970,7 +3021,10 @@ async function switchTab(tb){
   S.lastTab=tb;showV(`page-${tb}`);$("bottomNav").classList.remove("hidden");
   document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("active",n.dataset.tab===tb));
   syncUI();renderTasks();
-  if(tb==="home") loadSocialBar();
+  if(tb==="home"){
+    loadSocialBar();
+    mountBanner300("homeBannerAdWrap");
+  }
 }
 
 // Withdrawal open uses 5-min cached daily check (fresh check still runs on Submit!)
@@ -3270,6 +3324,11 @@ const logout=async()=>{
   S.team=[];S.teamOk=false;S.teamFull=false;S.teamAll=false;S.teamCachedSize=0;S.teamOldestTs=null;S.teamOldestUid=null;
   S.tx=[];S.txOk=false;S.txFull=false;S.spLogs=[];S.spLogsOk=false;
   S.adsOk=false;S.virOk=false;S.proOk=false;S.locks={ad:false,pro:false,viral:false};
+  ["homeBannerAdWrap","spinBannerAdWrap"].forEach(id=>{
+    const w=$(id);if(!w)return;
+    w.dataset.loaded="";w.classList.add("hidden");w.classList.remove("flex");
+    const bx=w.querySelector(".ad-slot-inner");if(bx)bx.innerHTML="";
+  });
   S.wdChk="";S.wdChkAt=0;S.wdTd=false;S.confAcc="";
   showAuth();
 };
