@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <link rel="icon" type="image/png" href="https://i.ibb.co/Fqy571X9/img-kuzbix-icon-full.png"/>
 <link rel="apple-touch-icon" href="https://i.ibb.co/Fqy571X9/img-kuzbix-icon-full.png"/>
-<link id="pwaManifest" rel="manifest" href=""/>
+<link rel="manifest" href="/manifest.json"/>
 <title>Kuzbix App</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -303,7 +303,7 @@ tailwind.config = {
   }
   #confettiCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 95; }
 
-  /* Quick Card Icon Badges (fixed flex-shrink) */
+  /* Quick Card Icon Badges */
   .q-badge {
     width: 34px; height: 34px; border-radius: 11px;
     display: flex; align-items: center; justify-content: center; flex-shrink: 0;
@@ -857,9 +857,9 @@ tailwind.config = {
     <div class="rounded-[14px] border border-[#22d37b]/25 bg-[#0d2217] py-3 text-center"><div id="myActiveTeamVal" class="tnum text-[22px] font-extrabold text-[#22d37b]">0</div><div class="text-[10px] font-semibold text-[#8ed8b0]">Active (10+)</div></div>
     <div class="card-gold rounded-[14px] py-3 text-center"><div id="myTeamRevenueVal" class="tnum text-[22px] font-extrabold text-[#ffe899]">0.0</div><div class="text-[10px] font-semibold text-[#a59d8a]">Revenue</div></div>
   </section>
-  <div id="teamLoadAllWrap" class="hidden px-4 pt-3 pb-1 text-center">
+  <div id="teamLoadMoreWrap" class="hidden px-4 pt-3 pb-1 text-center">
     <div id="teamShowingText" class="text-[11px] text-[#9e9686] mb-2"></div>
-    <button id="loadAllTeamBtn" class="outline-gold-btn w-full h-[42px] rounded-[12px] text-[12.5px] font-bold">Load All Members</button>
+    <button id="loadMoreTeamBtn" class="outline-gold-btn w-full h-[42px] rounded-[12px] text-[12.5px] font-bold">Load 50 More Members</button>
   </div>
   <section id="myTeamListContainer" class="flex-1 flex flex-col gap-2 px-4 pt-4 pb-8"></section>
 </div>
@@ -1037,7 +1037,7 @@ tailwind.config = {
   <div id="faqContent" class="hidden flex-col gap-3 text-[12.5px] text-[#d9d3c3] leading-relaxed">
     <div class="card-gold rounded-[16px] p-4"><h3 class="font-bold text-[#ffe899] mb-1">How do I level up?</h3><p>Earn XP from spins (+2), friends (+10), active friends (+30), and withdrawals (+1 per 50 PKR) to climb Bronze → Silver → Gold → Diamond.</p></div>
     <div class="card-gold rounded-[16px] p-4"><h3 class="font-bold text-[#ffe899] mb-1">What is an Active Friend?</h3><p>A referred friend on a unique device who completes at least <strong>10 spins</strong>.</p></div>
-    <div class="card-gold rounded-[16px] p-4"><h3 class="font-bold text-[#ffe899] mb-1">How do I receive team 15% commissions?</h3><p>Your 15% team commissions are credited <strong>automatically</strong> to your balance in real time whenever your friends earn!</p></div>
+    <div class="card-gold rounded-[16px] p-4"><h3 class="font-bold text-[#ffe899] mb-1">How do I receive team 15% commissions?</h3><p>Your 15% team commissions are credited <strong>automatically</strong> to your balance whenever you open the app, Team/Wallet tab, or hit Refresh!</p></div>
     <div class="card-gold rounded-[16px] p-4"><h3 class="font-bold text-[#ffe899] mb-1">How often can I reset my password?</h3><p>For account security, password reset links can be requested once every <strong>7 days</strong>.</p></div>
   </div>
 </div>
@@ -1318,24 +1318,12 @@ tailwind.config = {
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getDatabase, ref, get, push, update, runTransaction, query, orderByChild, limitToLast, increment, onChildAdded } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+import { getDatabase, ref, get, push, update, runTransaction, query, orderByChild, limitToLast, endBefore, increment } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
 const app=initializeApp({apiKey:"AIzaSyDPsvFOM28ROdJP8U9SUT_LiDjd9s_ftS0",authDomain:"kuzbix-a3d57.firebaseapp.com",databaseURL:"https://kuzbix-a3d57-default-rtdb.firebaseio.com",projectId:"kuzbix-a3d57",storageBucket:"kuzbix-a3d57.firebasestorage.app",messagingSenderId:"259849114480",appId:"1:259849114480:web:791f483b7da4af7899b5b5"});
 const auth=getAuth(app),db=getDatabase(app);
 
-// PWA Manifest (192x192 + 512x512)
-try{
-  const iconUrl="https://i.ibb.co/Fqy571X9/img-kuzbix-icon-full.png";
-  const m={
-    name:"Kuzbix",short_name:"Kuzbix",start_url:".",display:"standalone",
-    background_color:"#090805",theme_color:"#0d0b07",
-    icons:[
-      {src:iconUrl,sizes:"192x192",type:"image/png",purpose:"any maskable"},
-      {src:iconUrl,sizes:"512x512",type:"image/png",purpose:"any maskable"}
-    ]
-  };
-  document.getElementById("pwaManifest").href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:"application/json"}));
-}catch{}
+// PWA install prompt (static /manifest.json is linked in <head>)
 let deferredPrompt=null;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;const b=document.getElementById("pwaInstallBtn");b.classList.remove("hidden");b.classList.add("inline-flex")});
 
@@ -1359,7 +1347,19 @@ const ICO = {
 const DEF_LOGO="https://i.ibb.co/Fqy571X9/img-kuzbix-icon-full.png",WA_CH="https://whatsapp.com/channel/0029Vb9x8JDDTkK7dSXlBk09",DEF_AD="https://asiafilm.org/4/7efff0d79e1fa5665180f069b530748e";
 const DEF_BANNERS=["https://i.ibb.co/jPjP5sTq/58e3a134-0e03-4d37-b7fc-282383df8659.jpg","https://i.ibb.co/rG2KNSg6/What-Happens-If-You-Start-Today.jpg","https://i.ibb.co/rK4N0mtT/Start-Earning-or-Stay-Where-You-Are.jpg","https://i.ibb.co/0VhXr9zP/SUCCESSFUL.jpg"];
 const FREE_SPINS=3,MAX_AD_SPINS=5,MAX_ACCOUNTS=5,MAX_DAILY_REQS=2,BOX_CD=7200000,MIN_WD=500,FEES={500:25,1000:30,2000:60,5000:150},WEEK_MS=604800000;
-const MINI_CACHE_TTL=1800000,PROFILE_SYNC_COOLDOWN=90000,COMM_CHECK_TTL=15000;
+
+// Aggressive low-bandwidth cache TTLs (zero UX impact — manual Refresh always bypasses!)
+const CFG_VER_CHECK_TTL=900000;    // 15 min: skip even publicConfig/version check
+const MINI_CACHE_TTL=21600000;     // 6 hours (and auto-resets at 12:00 AM PKT)
+const PROFILE_SYNC_COOLDOWN=300000;// 5 min on tab visibility return
+const COMM_CHECK_TTL=180000;       // 3 min cooldown for one-time pendingCommissions get()
+const WD_CHECK_TTL=300000;         // 5 min cache for daily withdrawal lock check
+const TEAM_CACHE_TTL=900000;       // 15 min local cache for team list
+const TX_CACHE_TTL=600000;         // 10 min local cache for transactions
+const SPLOG_CACHE_TTL=1800000;     // 30 min local cache for spin logs
+const REQS_CACHE_TTL=600000;       // 10 min local cache for ad/pro/viral requests
+const TEAM_PAGE_SIZE=50;           // "Load 50 More" pagination
+
 const SPIN_PRIZES=[{label:"Rs.0.5",amount:.5,weight:30,bg:"#2b210e",text:"#ffe07d"},{label:"Rs.100",amount:100,weight:.05,bg:"#0f3d28",text:"#57f29d"},{label:"Try Again",amount:0,weight:44,bg:"#1c1914",text:"#d1cbc0"},{label:"Rs.10",amount:10,weight:.4,bg:"#132c52",text:"#7cc4ff"},{label:"Rs.1",amount:1,weight:21,bg:"#10383a",text:"#5eead4"},{label:"Rs.250",amount:250,weight:.02,bg:"#4e141e",text:"#ff8c9e"},{label:"Rs.2",amount:2,weight:4.5,bg:"#3b2708",text:"#ffc94d"},{label:"Rs.50",amount:50,weight:.03,bg:"#2d154a",text:"#d39bff"}];
 const TASKS=[
   {key:"wa_channel",title:"Follow WhatsApp Channel",sub:"Daily secret codes & updates",rewardText:"+5 PKR",cash:5,spins:0,target:1,url:WA_CH,icon:"WA"},
@@ -1377,16 +1377,28 @@ const TASKS=[
 const DEF_CFG={version:6,general:{appName:"Kuzbix",tagline:"Complete tasks · Spin daily · Promote & earn",logoUrl:DEF_LOGO,whatsappNumber:"923493180544",telegramUsername:"alamkhan98",adSmartLink:DEF_AD,signupBonusEnabled:true,signupBonusAmount:50},home:{banners:[...DEF_BANNERS],bannerLinks:[],taskSectionTitle:"Kuzbix Pro Challenges & Tasks"},payments:{jazzcashNumber:"03493180544",easypaisaNumber:"03493180544",accountName:"Kuzbix Official",proPrice:150},notice:{enabled:false,id:"n1",title:"Announcement",message:"",btnText:"",btnUrl:""},maintenance:{enabled:false,title:"Under Maintenance",message:"Updating our app. Please check back shortly."},withdraw:{enabled:true,pauseMessage:"Withdrawals are temporarily paused.",paymentTimeText:"Within 48 hours after review."},recentPayouts:[],sponsorTasks:[],leaderboard:[]};
 const CFG_KEY="kuzbix_cfg_v6",AD_KEY="kuzbix_ad_pending",DEV_KEY="kuzbix_device_id",DEV_CK="kuzbix_did",BON_CK="kuzbix_bonus_claimed",SND_KEY="kuzbix_spin_sound",NOTICE_KEY="kuzbix_notice_seen",PNOTICE_KEY="kuzbix_pnotice_seen_";
 const miniKey=(uid)=>`kuzbix_mini_v1_${uid}`;
+const teamKey=(uid)=>`kuzbix_team_v1_${uid}`;
+const txKey=(uid)=>`kuzbix_tx_v1_${uid}`;
+const spLogKey=(uid)=>`kuzbix_splog_v1_${uid}`;
+const reqKey=(uid,tp)=>`kuzbix_req_v1_${tp}_${uid}`;
 const urlInv=(new URLSearchParams(location.search).get("invite")||"").trim().match(/^\d{8}$/)?.[0]||"";
+
+// Safe localStorage cache helpers
+const saveCache=(k,data)=>{try{localStorage.setItem(k,JSON.stringify({savedAt:Date.now(),data}))}catch{}};
+const readCache=(k,ttl)=>{try{const c=JSON.parse(localStorage.getItem(k)||"null");if(c&&Date.now()-Number(c.savedAt||0)<ttl)return c.data}catch{}return null};
+const dropCache=(k)=>{try{localStorage.removeItem(k)}catch{}};
 
 const S={
   cfg:structuredClone(DEF_CFG),bKey:"",uid:null,p:null,reg:false,
-  lastProfileSyncAt:0,commCheckedAt:0,commBusy:false,commPromise:null,commUnsub:null,commDeb:null,commRetryT:null,commBuf:new Map(),commDoneIds:new Set(),pendingComms:[],
-  acc:[],accOk:false,team:[],teamOk:false,teamFull:false,teamAll:false,tx:[],txOk:false,txFull:false,spLogs:[],spLogsOk:false,
+  lastProfileSyncAt:0,commCheckedAt:0,commBusy:false,commPromise:null,commDoneIds:new Set(),pendingComms:[],
+  acc:[],accOk:false,
+  team:[],teamOk:false,teamFull:false,teamAll:false,teamCachedSize:0,teamOldestTs:null,teamOldestUid:null,
+  tx:[],txOk:false,txFull:false,
+  spLogs:[],spLogsOk:false,
   tClaims:{},sClaims:{},myAds:[],adsOk:false,myViral:[],virOk:false,myPro:[],proOk:false,
   locks:{ad:false,pro:false,viral:false},
   spinsTd:0,adSpinsTd:0,missionDone:false,quizDone:false,checkedIn:false,ciStreak:0,boxAt:0,
-  wdChk:"",wdTd:false,confAcc:"",selAmt:0,selBank:"",tempBank:"JAZZCASH",
+  wdChk:"",wdChkAt:0,wdTd:false,confAcc:"",selAmt:0,selBank:"",tempBank:"JAZZCASH",
   adPkg:100,adPrice:150,authMode:"login",lastTab:"home",termsFrom:"mine",txFilter:"all",
   busy:false,spinBusy:false,angle:0,sound:localStorage.getItem(SND_KEY)!=="0",
   noticeShown:false,adT:null,adSec:0,adMeta:null,lastProof:null,proofBlob:null,proofUrl:"",spinProof:null,wdProof:null,
@@ -1472,7 +1484,6 @@ const showL=(t="Loading...")=>{alN++;$("actionLoaderText").textContent=t;$("acti
       hideL=()=>{alN=Math.max(0,alN-1);if(!alN)$("actionLoader").classList.remove("show")},
       withL=async(t,f)=>{showL(t);try{return await f()}finally{hideL()}};
 
-// Rate-limit / cooldown helper for refresh & action buttons
 const btnCooldown=(btn,ms=4000)=>{
   if(!btn)return;
   btn.disabled=true;
@@ -1501,7 +1512,12 @@ function applyLocalEarning(amt,dt){
   }
 }
 
-// Friendly Firebase Auth error messages
+// Local cache writers
+const saveTxCache=()=>{if(S.uid&&S.txOk)saveCache(txKey(S.uid),{list:S.tx.slice(0,50),full:S.txFull})};
+const saveTeamCache=()=>{if(S.uid&&S.teamOk)saveCache(teamKey(S.uid),{list:S.team.slice(0,100),all:S.teamAll,cachedSize:Number(S.p?.teamSize||S.team.length),oldestTs:S.teamOldestTs,oldestUid:S.teamOldestUid})};
+const saveSpLogCache=()=>{if(S.uid&&S.spLogsOk)saveCache(spLogKey(S.uid),S.spLogs.slice(0,8))};
+const saveReqCache=(tp,list,locked)=>{if(S.uid)saveCache(reqKey(S.uid,tp),{list:list.slice(0,10),locked:!!locked})};
+
 function authErrMsg(er){
   const c=er?.code||"";
   if(c==="auth/email-already-in-use")return"This Gmail address is already registered.";
@@ -1530,7 +1546,6 @@ let alT;const alertMsg=(m)=>{$("appAlertText").textContent=m;openM("appAlertModa
 const showMaint=()=>showV("page-maintenance"),showBan=(r)=>{$("banReasonText").textContent=r||"Account suspended due to policy violations.";showV("page-banned")};
 const showTick=(t,s,rc=false,po=null)=>{$("wsTitle").textContent=t;$("wsSub").textContent=s;$("wsReceiptBox").classList.toggle("hidden",!rc);S.wdProof=po;$("wsShareProofBtn").classList.toggle("hidden",!po);vib([30,20,50]);sOk();openM("withdrawSuccessModal")};
 
-/* Personal Notice (from Admin) + Global Announcement Popup */
 function showNoticesIfAny(){
   const pn=S.p?.personalNotice;
   if(pn&&pn.id&&pn.message){
@@ -1574,7 +1589,7 @@ async function openCard(info){await withL("Creating Card...",async()=>{const b=a
 const dlCard=()=>{if(!S.proofUrl)return;const a=document.createElement("a");a.href=S.proofUrl;a.download=`kuzbix-${Date.now()}.png`;a.click();alertMsg("Proof card saved!")};
 $("proofDownloadBtn").onclick=dlCard;$("proofShareBtn").onclick=async()=>{if(!S.proofBlob)return;const cd=S.p?.inviteCode||"",nm=S.cfg.general.appName||"Kuzbix",tx=`Join ${nm}! Code: ${cd}\n${invUrl(cd)}`,f=new File([S.proofBlob],"kuzbix.png",{type:"image/png"});if(navigator.canShare?.({files:[f]}))try{await navigator.share({title:nm,text:tx,files:[f]});return}catch{}dlCard();try{await navigator.clipboard?.writeText(tx)}catch{}alertMsg("Saved & link copied!")};
 
-// ===== SECURE 15% COMMISSION QUEUE (NO INVITER BALANCE READ/WRITE!) =====
+// ===== 15% COMMISSION QUEUE (ONE-TIME get(), ZERO PERSISTENT CONNECTIONS!) =====
 async function creditComm(amt){
   const iv=S.p?.referredByUid,c=r2(Math.min(37.5,Number(amt||0)*.15));
   if(!iv||iv===S.uid||c<=0)return;
@@ -1593,40 +1608,23 @@ async function creditComm(amt){
     await update(ref(db),u);
   }catch{}
 }
-function scheduleCommFlush(ms=1500){
-  if(S.commDeb)clearTimeout(S.commDeb);
-  S.commDeb=setTimeout(()=>{S.commDeb=null;loadPendingComm(true,true,true)},ms);
-}
-function scheduleCommRetry(){
-  if(S.commRetryT||!S.uid)return;
-  S.commRetryT=setTimeout(()=>{S.commRetryT=null;if(S.uid&&S.commBuf.size)loadPendingComm(true,true,true)},5000);
-}
-async function loadPendingComm(force=false,notify=false,fromBuf=false){
+
+async function loadPendingComm(force=false,notify=false){
   if(!S.uid||!S.p)return{tot:0,cnt:0};
   if(S.commPromise){
     await S.commPromise;
-    if(fromBuf&&!S.commBuf.size)return{tot:0,cnt:0};
     if(!force)return{tot:0,cnt:0};
   }
-  if(fromBuf&&!S.commBuf.size){renderPendingComm();return{tot:0,cnt:0}}
-  if(!force&&!fromBuf&&Date.now()-S.commCheckedAt<COMM_CHECK_TTL){renderPendingComm();return{tot:0,cnt:0}}
+  if(!force&&Date.now()-S.commCheckedAt<COMM_CHECK_TTL){renderPendingComm();return{tot:0,cnt:0}}
   S.commBusy=true;
-  if(!fromBuf)S.commCheckedAt=Date.now();
+  S.commCheckedAt=Date.now();
   const run=(async()=>{
     let totalClaimed=0,claimedCount=0;
     const failed=[];
     try{
-      const map=new Map();
-      if(fromBuf){
-        S.commBuf.forEach((v,k)=>{if(!S.commDoneIds.has(k))map.set(k,v)});
-        S.commBuf.clear();
-      }else{
-        const s=await get(ref(db,`pendingCommissions/${S.uid}`));
-        if(s.exists())s.forEach(c=>{if(!S.commDoneIds.has(c.key))map.set(c.key,{id:c.key,...(c.val()||{})})});
-        S.commBuf.forEach((v,k)=>{if(!S.commDoneIds.has(k))map.set(k,v)});
-        S.commBuf.clear();
-      }
-      const all=[...map.values()];
+      const s=await get(ref(db,`pendingCommissions/${S.uid}`));
+      const all=[];
+      if(s.exists())s.forEach(c=>{if(!S.commDoneIds.has(c.key))all.push({id:c.key,...(c.val()||{})})});
       if(!all.length){S.pendingComms=[];return{tot:0,cnt:0}}
       const batches=[];
       let idx=0;
@@ -1690,11 +1688,12 @@ async function loadPendingComm(force=false,notify=false,fromBuf=false){
           if(tot>0){
             applyLocalEarning(tot,dt);
             S.p.teamRevenue=r2(Number(S.p.teamRevenue||0)+tot);
-            if(S.txOk&&res.tx)S.tx.unshift({id:res.tk,...res.tx});
+            if(S.txOk&&res.tx){S.tx.unshift({id:res.tk,...res.tx});saveTxCache()}
             Object.entries(byMember).forEach(([mu,mv])=>{
               const m=S.team.find(t=>t.uid===mu);
               if(m)m.revenue=r2(Number(m.revenue||0)+mv);
             });
+            if(S.teamOk)saveTeamCache();
             totalClaimed=r2(totalClaimed+tot);
             claimedCount+=posCount;
           }
@@ -1702,32 +1701,24 @@ async function loadPendingComm(force=false,notify=false,fromBuf=false){
           batch.forEach(x=>failed.push(x));
         }
       }
-      if(failed.length){
-        failed.forEach(x=>{S.commBuf.set(x.id,x)});
-        S.pendingComms=[...S.commBuf.values()];
-        scheduleCommRetry();
-      }else{
-        S.pendingComms=[...S.commBuf.values()];
-      }
+      S.pendingComms=failed;
       if(totalClaimed>0){
         syncUI();
         if(notify)alertMsg(`+${fmt(totalClaimed)} PKR team bonus (${claimedCount}) auto-added!`);
       }
       return{tot:totalClaimed,cnt:claimedCount};
     }catch{
-      S.pendingComms=[...S.commBuf.values()];
-      if(S.commBuf.size)scheduleCommRetry();
       return{tot:totalClaimed,cnt:claimedCount};
     }finally{
       S.commBusy=false;
       S.commPromise=null;
       renderPendingComm();
-      if(S.commBuf.size&&!S.commRetryT&&!S.commDeb)scheduleCommFlush(800);
     }
   })();
   S.commPromise=run;
   return await run;
 }
+
 function renderPendingComm(){
   const tot=r2(S.pendingComms.reduce((s,x)=>s+Number(x.amount||0),0));
   const has=S.pendingComms.length>0&&tot>0;
@@ -1737,7 +1728,7 @@ function renderPendingComm(){
 }
 $("claimCommBtn").onclick=async()=>{
   if(S.commBusy||!S.pendingComms.length)return;
-  await withL("Claiming Bonus...",()=>loadPendingComm(true));
+  await withL("Claiming Bonus...",()=>loadPendingComm(true,true));
 };
 
 // ===== CONFIG, BANNERS, TICKER, LEADERBOARD =====
@@ -1782,19 +1773,29 @@ function mergeCfg(r){
   m.leaderboard=Array.isArray(r.leaderboard)?r.leaderboard:[];
   return m;
 }
+
+// Smart version-gated config cache:
+// - < 15 min: 0 reads
+// - >= 15 min: checks ONLY publicConfig/version (~4 bytes)
+// - downloads full publicConfig ONLY when version changed (or force=true / no cache)
 async function loadCfg(f=false){
   let ca=null;try{ca=JSON.parse(localStorage.getItem(CFG_KEY)||"null")}catch{}
   const age=ca?.savedAt?Date.now()-ca.savedAt:Infinity;
-  if(!f&&ca?.data&&age<18e4){S.cfg=mergeCfg(ca.data);return applyCfg()}
+  if(!f&&ca?.data&&age<CFG_VER_CHECK_TTL){S.cfg=mergeCfg(ca.data);return applyCfg()}
   try{
-    if(!f&&ca?.data&&age<6e5){
+    if(!f&&ca?.data){
       const v=await get(ref(db,"publicConfig/version"));
-      if(v.exists()&&ca.version===Number(v.val())){S.cfg=mergeCfg(ca.data);return applyCfg()}
+      if(v.exists()&&Number(ca.version)===Number(v.val())){
+        ca.savedAt=Date.now();
+        try{localStorage.setItem(CFG_KEY,JSON.stringify(ca))}catch{}
+        S.cfg=mergeCfg(ca.data);
+        return applyCfg();
+      }
     }
     const s=await get(ref(db,"publicConfig"));
     if(s.exists()){
       const v=s.val();S.cfg=mergeCfg(v);
-      localStorage.setItem(CFG_KEY,JSON.stringify({version:Number(v.version||6),savedAt:Date.now(),data:v}));
+      try{localStorage.setItem(CFG_KEY,JSON.stringify({version:Number(v.version||6),savedAt:Date.now(),data:v}))}catch{}
     }else if(ca?.data)S.cfg=mergeCfg(ca.data);
   }catch{if(ca?.data)S.cfg=mergeCfg(ca.data)}
   applyCfg();
@@ -1861,7 +1862,7 @@ function applyCfg(){
   renderTasks();renderSponsors();
 }
 
-// ===== CACHED MINI BOOT (Saves 8 Reads Per App Open!) =====
+// ===== CACHED MINI BOOT (6h TTL + midnight PKT reset) =====
 function saveMiniCache(){
   if(!S.uid)return;
   try{
@@ -1922,7 +1923,7 @@ async function loadBootMini(force=false){
   saveMiniCache();
 }
 
-// ===== SMART PROFILE FETCH (NO PERSISTENT onValue CONNECTION!) =====
+// ===== SMART PROFILE FETCH (5-MIN COOLDOWN, NO PERSISTENT LISTENERS) =====
 async function fetchProfile(force=false){
   if(!S.uid)return null;
   if(!force&&S.p&&Date.now()-S.lastProfileSyncAt<PROFILE_SYNC_COOLDOWN)return S.p;
@@ -1938,26 +1939,16 @@ async function fetchProfile(force=false){
   }catch{return S.p}
 }
 
-// Refresh profile gently when user returns to app tab (throttled 90s)
-function startCommWatcher(){
-  if(!S.uid||S.commUnsub)return;
-  S.commUnsub=onChildAdded(ref(db,`pendingCommissions/${S.uid}`),(snap)=>{
-    if(!snap.exists()||S.commDoneIds.has(snap.key)||S.commBuf.has(snap.key))return;
-    S.commBuf.set(snap.key,{id:snap.key,...(snap.val()||{})});
-    renderPendingComm();
-    scheduleCommFlush(1500);
-  });
-}
 document.addEventListener("visibilitychange",()=>{
   if(!document.hidden&&S.uid){
     chkAd();
     fetchProfile(false);
-    startCommWatcher();
-    if(S.commBuf.size)scheduleCommFlush(400);
+    // Check commissions gently via one-time get() if 3+ min elapsed
+    loadPendingComm(false,true);
   }
 });
 
-// ===== SHARED RELOAD-SAFE AD VERIFIER (Mild anti-clock-skip) =====
+// ===== RELOAD-SAFE AD VERIFIER =====
 const saveAd=(o)=>localStorage.setItem(AD_KEY,JSON.stringify({...o,startedAt:Date.now(),uid:S.uid,date:pkNow().date})),
       readAd=()=>{try{return JSON.parse(localStorage.getItem(AD_KEY)||"null")}catch{return null}},
       clearAd=()=>localStorage.removeItem(AD_KEY),
@@ -2014,6 +2005,7 @@ $("openBoxBtn").onclick=()=>{
   startAd({mode:"box",secs:adSecs(15),title:"Open Reward Box",btnLabel:"Open Box Now"});
 };
 
+// Optimized ad spin claim: uses local counts directly, fallback get() ONLY if write fails!
 $("adClaimRewardBtn").onclick=async()=>{
   if(S.busy||S.adSec>0||!S.adMeta)return;
   const m=S.adMeta;
@@ -2023,22 +2015,39 @@ $("adClaimRewardBtn").onclick=async()=>{
     try{
       const dt=pkNow();
       if(m.mode==="spin"){
-        const adSnap=await get(ref(db,`userDailyAdSpins/${S.uid}/${dt.date}`));
-        const curAd=adSnap.exists()?Number(adSnap.val().count||0):0;
-        if(curAd>=MAX_AD_SPINS){
-          clearAd();S.adMeta=null;S.adSpinsTd=MAX_AD_SPINS;saveMiniCache();renderSpin();closeM("adVerifyModal");
+        if(S.adSpinsTd>=MAX_AD_SPINS){
+          clearAd();S.adMeta=null;saveMiniCache();renderSpin();closeM("adVerifyModal");
           return alertMsg("Daily limit reached (5/5).");
         }
-        const exSnap=await get(ref(db,`users/${S.uid}/extraSpins`));
-        const curEx=Math.max(0,Number(exSnap.val()||0));
-        await update(ref(db),{
-          [`userDailyAdSpins/${S.uid}/${dt.date}`]:{count:curAd+1,lastAt:Date.now()},
-          [`users/${S.uid}/extraSpins`]:curEx+1
-        });
-        clearAd();S.adMeta=null;
-        S.adSpinsTd=curAd+1;
-        S.p.extraSpins=curEx+1;
-        saveMiniCache();
+        const nextAd=S.adSpinsTd+1;
+        const nextEx=Math.max(0,Number(S.p.extraSpins||0))+1;
+        try{
+          await update(ref(db),{
+            [`userDailyAdSpins/${S.uid}/${dt.date}`]:{count:nextAd,lastAt:Date.now()},
+            [`users/${S.uid}/extraSpins`]:nextEx
+          });
+          S.adSpinsTd=nextAd;
+          S.p.extraSpins=nextEx;
+        }catch{
+          // Rare fallback sync (e.g. multi-tab): read server values once & retry cleanly
+          const [adSnap,exSnap]=await Promise.all([
+            get(ref(db,`userDailyAdSpins/${S.uid}/${dt.date}`)),
+            get(ref(db,`users/${S.uid}/extraSpins`))
+          ]);
+          const curAd=adSnap.exists()?Number(adSnap.val().count||0):0;
+          const curEx=Math.max(0,Number(exSnap.val()||0));
+          S.adSpinsTd=curAd;S.p.extraSpins=curEx;
+          if(curAd>=MAX_AD_SPINS){
+            clearAd();S.adMeta=null;saveMiniCache();renderSpin();closeM("adVerifyModal");
+            return alertMsg("Daily limit reached (5/5).");
+          }
+          await update(ref(db),{
+            [`userDailyAdSpins/${S.uid}/${dt.date}`]:{count:curAd+1,lastAt:Date.now()},
+            [`users/${S.uid}/extraSpins`]:curEx+1
+          });
+          S.adSpinsTd=curAd+1;S.p.extraSpins=curEx+1;
+        }
+        clearAd();S.adMeta=null;saveMiniCache();
         closeM("adVerifyModal");renderSpin();renderMini();sOk();alertMsg("+1 Bonus Spin added!");
       }else if(m.mode==="box"){
         const rl=Math.random()*100,am=rl<65?.5:rl<93?1:2,nw=Date.now(),k=push(ref(db,`userTransactions/${S.uid}`)).key;
@@ -2049,7 +2058,7 @@ $("adClaimRewardBtn").onclick=async()=>{
         await update(ref(db),u);
         clearAd();S.adMeta=null;S.boxAt=nw;
         applyLocalEarning(am,dt);
-        if(S.txOk)S.tx.unshift({id:k,...tx});
+        if(S.txOk){S.tx.unshift({id:k,...tx});saveTxCache()}
         saveMiniCache();
         await creditComm(am);
         closeM("adVerifyModal");syncUI();confetti(false);
@@ -2064,7 +2073,7 @@ $("adClaimRewardBtn").onclick=async()=>{
         await update(ref(db),u);
         clearAd();S.adMeta=null;S.sClaims[m.taskId]={reward:rw};
         applyLocalEarning(rw,dt);
-        if(S.txOk)S.tx.unshift({id:k,...tx});
+        if(S.txOk){S.tx.unshift({id:k,...tx});saveTxCache()}
         saveMiniCache();
         await creditComm(rw);
         closeM("adVerifyModal");syncUI();renderSponsors();confetti(false);
@@ -2104,7 +2113,7 @@ $("claimMissionBtn").onclick=async()=>{
       addEarningPatch(u,2,dt);
       await update(ref(db),u);
       S.missionDone=true;applyLocalEarning(2,dt);
-      if(S.txOk)S.tx.unshift({id:k,...tx});
+      if(S.txOk){S.tx.unshift({id:k,...tx});saveTxCache()}
       saveMiniCache();
       await creditComm(2);
       syncUI();confetti(false);showTick("Mission Complete!","+2 PKR added to your wallet!",false);
@@ -2164,7 +2173,7 @@ async function finishQuiz(){
     S.quizDone=true;saveMiniCache();
     if(won){
       applyLocalEarning(2,dt);
-      if(S.txOk)S.tx.unshift({id:k,...tx});
+      if(S.txOk){S.tx.unshift({id:k,...tx});saveTxCache()}
       await creditComm(2);confetti(false);sWin(false);
     }
     const sm=$("quizSaveMsg");
@@ -2226,7 +2235,7 @@ function renderTasks(){
           if(t.spins>0)u[`users/${S.uid}/extraSpins`]=increment(t.spins);
           await update(ref(db),u);
           S.tClaims[t.key]={reward:t.cash||t.spins};
-          if(t.cash>0){applyLocalEarning(t.cash,dt);if(S.txOk)S.tx.unshift({id:k,...tx});await creditComm(t.cash)}
+          if(t.cash>0){applyLocalEarning(t.cash,dt);if(S.txOk){S.tx.unshift({id:k,...tx});saveTxCache()}await creditComm(t.cash)}
           if(t.spins>0)S.p.extraSpins=Number(S.p.extraSpins||0)+t.spins;
           saveMiniCache();
           syncUI();renderSpin();renderTasks();confetti(t.cash>=25);showTick("Task Claimed!",t.rewardText,false);
@@ -2244,17 +2253,25 @@ function renderTasks(){
   });
 }
 
-// ===== ADVERTISE, PRO PASS & VIRAL VIDEO (MAX 1 PENDING + REFRESH + MAX 2/DAY) =====
+// ===== ADVERTISE, PRO PASS & VIRAL VIDEO (LOCAL CACHE 10m + LIMIT 10) =====
 const loadMyList=async(node,okKey,arrKey,lockType,force,fn)=>{
+  if(!force&&!S[okKey]){
+    const ca=readCache(reqKey(S.uid,lockType),REQS_CACHE_TTL);
+    if(ca&&Array.isArray(ca.list)){
+      S[arrKey]=ca.list;S.locks[lockType]=!!ca.locked;S[okKey]=true;
+      return fn();
+    }
+  }
   if(force||!S[okKey]){
     const [s,lk]=await Promise.all([
-      get(query(ref(db,`${node}/${S.uid}`),limitToLast(20))).catch(()=>null),
+      get(query(ref(db,`${node}/${S.uid}`),limitToLast(10))).catch(()=>null),
       get(ref(db,`userPendingLocks/${S.uid}/${lockType}`)).catch(()=>null)
     ]);
     const l=[];
     if(s?.exists()){s.forEach(c=>l.push({id:c.key,...c.val()}));l.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))}
     S[arrKey]=l;S[okKey]=true;
     S.locks[lockType]=!!lk?.exists()||l.some(x=>x.status==="Pending");
+    saveReqCache(lockType,l,S.locks[lockType]);
   }
   fn();
 };
@@ -2321,7 +2338,7 @@ $("adReqForm").onsubmit=async(e)=>{
     u[`userPendingLocks/${S.uid}/ad`]={reqId:rk,date:dt.date,createdAt:Date.now()};
     u[`userDailyReqs/${S.uid}/ad/${dt.date}`]={count:cnt+1,lastAt:Date.now()};
     await update(ref(db),u);
-    S.myAds.unshift(rec);S.locks.ad=true;e.target.reset();
+    S.myAds.unshift(rec);S.locks.ad=true;saveReqCache("ad",S.myAds,true);e.target.reset();
     renderMyReqs("myAdReqsList",S.myAds,x=>`${x.title} (${x.packageClicks} clicks · ${x.trxId})`);
     syncPendingUI("ad","adPendingBanner","adSubmitBtn","Submit Campaign for Review");
     showTick("Campaign Submitted!","Admin will verify your Trx ID and launch it live.",false);
@@ -2350,7 +2367,7 @@ $("proReqForm").onsubmit=async(e)=>{
     u[`userPendingLocks/${S.uid}/pro`]={reqId:rk,date:dt.date,createdAt:Date.now()};
     u[`userDailyReqs/${S.uid}/pro/${dt.date}`]={count:cnt+1,lastAt:Date.now()};
     await update(ref(db),u);
-    S.myPro.unshift(rec);S.locks.pro=true;e.target.reset();
+    S.myPro.unshift(rec);S.locks.pro=true;saveReqCache("pro",S.myPro,true);e.target.reset();
     renderMyReqs("myProReqsList",S.myPro,x=>`${x.price} PKR · Trx: ${x.trxId}`);
     syncPendingUI("pro","proPendingBanner","proSubmitBtn","Activate Pro Pass (Review)");
     showTick("Pro Request Sent!","Admin will verify & activate your Verified Badge.",false);
@@ -2378,7 +2395,7 @@ $("viralForm").onsubmit=async(e)=>{
     u[`userPendingLocks/${S.uid}/viral`]={reqId:rk,date:dt.date,createdAt:Date.now()};
     u[`userDailyReqs/${S.uid}/viral/${dt.date}`]={count:cnt+1,lastAt:Date.now()};
     await update(ref(db),u);
-    S.myViral.unshift(rec);S.locks.viral=true;e.target.reset();
+    S.myViral.unshift(rec);S.locks.viral=true;saveReqCache("viral",S.myViral,true);e.target.reset();
     renderMyReqs("myViralList",S.myViral,x=>`${x.platform} · ${x.views} views`);
     syncPendingUI("viral","viralPendingBanner","viralSubmitBtn","Submit Video for Reward");
     showTick("Video Submitted!","Admin will review views & credit your reward.",false);
@@ -2426,7 +2443,7 @@ $("checkinClaimBtn").onclick=async()=>{
       await update(ref(db),u);
       S.checkedIn=true;S.ciStreak=ns;S.p.checkinStreak=ns;S.p.lastCheckinDate=dt.date;
       S.p.extraSpins=Number(S.p.extraSpins||0)+sp;
-      if(cs>0){applyLocalEarning(cs,dt);if(S.txOk)S.tx.unshift({id:k,...tx});await creditComm(cs)}
+      if(cs>0){applyLocalEarning(cs,dt);if(S.txOk){S.tx.unshift({id:k,...tx});saveTxCache()}await creditComm(cs)}
       saveMiniCache();
       renderCheckin();renderSpin();syncUI();confetti(i7);
       showTick(i7?"Day 7 Jackpot!":"Checked In!",i7?"+3 Spins & +10 PKR added!":"+1 Bonus Spin added!",false);
@@ -2485,19 +2502,28 @@ function renderSpin(){
     h.appendChild(d);
   });
 }
+
+// Cached spin logs (30 min TTL)
 async function openSpin(){
   if(S.cfg.maintenance?.enabled)return showMaint();
   if(!S.spLogsOk){
-    await withL("Loading...",async()=>{
-      const s=await get(query(ref(db,`userSpinLogs/${S.uid}`),limitToLast(8))).catch(()=>null),l=[];
-      if(s?.exists()){s.forEach(c=>l.push({id:c.key,...c.val()}));l.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))}
-      S.spLogs=l;S.spLogsOk=true;
-    });
+    const ca=readCache(spLogKey(S.uid),SPLOG_CACHE_TTL);
+    if(Array.isArray(ca)){
+      S.spLogs=ca;S.spLogsOk=true;
+    }else{
+      await withL("Loading...",async()=>{
+        const s=await get(query(ref(db,`userSpinLogs/${S.uid}`),limitToLast(8))).catch(()=>null),l=[];
+        if(s?.exists()){s.forEach(c=>l.push({id:c.key,...c.val()}));l.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))}
+        S.spLogs=l;S.spLogsOk=true;
+        saveSpLogCache();
+      });
+    }
   }
   renderSpin();showV("page-spin");buildBulbs();requestAnimationFrame(()=>drawWheel(S.angle));
 }
 
-// Fixed doSpin(): uses direct server get() + update() (fixes silent transaction abort without onValue!)
+// Optimized doSpin(): skips 2 pre-read get()s; uses local counts + rules validation,
+// with rare fallback get() resync only if write fails (e.g. multi-tab desync).
 async function doSpin(){
   if(S.spinBusy||!S.uid)return;
   aCtx();
@@ -2506,33 +2532,47 @@ async function doSpin(){
   let useD=false;
   S.spinBusy=true;renderSpin();
   try{
-    // Read fresh spin counts from server (prevents null-cache abort & stale UI)
-    const [dsSnap,exSnap]=await Promise.all([
-      get(ref(db,`userDailySpins/${S.uid}/${td}`)),
-      get(ref(db,`users/${S.uid}/extraSpins`))
-    ]);
-    const curDs=dsSnap.exists()?(typeof dsSnap.val().count==="number"?dsSnap.val().count:1):0;
-    const curEx=Math.max(0,Number(exSnap.val()||0));
-    S.spinsTd=curDs;
-    S.p.extraSpins=curEx;
-
-    if(curDs<FREE_SPINS){
+    if(S.spinsTd<FREE_SPINS){
       useD=true;
-      await update(ref(db),{[`userDailySpins/${S.uid}/${td}`]:{count:curDs+1,usedAt:Date.now()}});
-      S.spinsTd=curDs+1;
-    }else if(curEx>0){
+      await update(ref(db),{[`userDailySpins/${S.uid}/${td}`]:{count:S.spinsTd+1,usedAt:Date.now()}});
+      S.spinsTd=S.spinsTd+1;
+    }else if(Number(S.p.extraSpins||0)>0){
       useD=false;
-      await update(ref(db),{[`users/${S.uid}/extraSpins`]:curEx-1});
-      S.p.extraSpins=curEx-1;
+      const nextEx=Math.max(0,Number(S.p.extraSpins||0)-1);
+      await update(ref(db),{[`users/${S.uid}/extraSpins`]:nextEx});
+      S.p.extraSpins=nextEx;
     }else{
-      saveMiniCache();
-      S.spinBusy=false;renderSpin();
+      saveMiniCache();S.spinBusy=false;renderSpin();
       return alertMsg("No spins left right now! Watch an ad or invite friends for +1 spin.");
     }
     saveMiniCache();
-  }catch(err){
-    S.spinBusy=false;renderSpin();
-    return alertMsg(`Spin error: ${err?.code||"check internet & try again"}`);
+  }catch{
+    // Rare fallback: re-sync exact server spin counts & retry once
+    try{
+      const [dsSnap,exSnap]=await Promise.all([
+        get(ref(db,`userDailySpins/${S.uid}/${td}`)),
+        get(ref(db,`users/${S.uid}/extraSpins`))
+      ]);
+      const curDs=dsSnap.exists()?(typeof dsSnap.val().count==="number"?dsSnap.val().count:1):0;
+      const curEx=Math.max(0,Number(exSnap.val()||0));
+      S.spinsTd=curDs;S.p.extraSpins=curEx;
+      if(curDs<FREE_SPINS){
+        useD=true;
+        await update(ref(db),{[`userDailySpins/${S.uid}/${td}`]:{count:curDs+1,usedAt:Date.now()}});
+        S.spinsTd=curDs+1;
+      }else if(curEx>0){
+        useD=false;
+        await update(ref(db),{[`users/${S.uid}/extraSpins`]:curEx-1});
+        S.p.extraSpins=curEx-1;
+      }else{
+        saveMiniCache();S.spinBusy=false;renderSpin();
+        return alertMsg("No spins left right now! Watch an ad or invite friends for +1 spin.");
+      }
+      saveMiniCache();
+    }catch(err){
+      S.spinBusy=false;renderSpin();
+      return alertMsg(`Spin error: ${err?.code||"check internet & try again"}`);
+    }
   }
 
   let rw=Math.random()*SPIN_PRIZES.reduce((s,p)=>s+p.weight,0),idx=2;
@@ -2555,7 +2595,6 @@ async function doSpin(){
     addEarningPatch(u,pr.amount,dt);
   }
 
-  // Run DB write & animation in parallel; only reveal result if DB write succeeds
   const animP=new Promise(rs=>(function a(nw){
     const t=Math.min(1,(nw-t0)/4300);
     S.angle=st+(en-st)*(1-Math.pow(1-t,5));
@@ -2571,8 +2610,7 @@ async function doSpin(){
   await Promise.all([animP,dbP]);
 
   if(!saved){
-    S.spinBusy=false;
-    renderSpin();
+    S.spinBusy=false;renderSpin();
     return alertMsg("Connection dropped! Spin result could not be saved. Please refresh your wallet and check Recent Spins.");
   }
 
@@ -2586,10 +2624,10 @@ async function doSpin(){
   S.p.totalSpins=newTot;
   if(pr.amount>0){
     applyLocalEarning(pr.amount,dt);
-    if(S.txOk)S.tx.unshift({id:k,...tx});
+    if(S.txOk){S.tx.unshift({id:k,...tx});saveTxCache()}
     await creditComm(pr.amount);
   }
-  S.spLogs.unshift(le);S.spinBusy=false;
+  S.spLogs.unshift(le);saveSpLogCache();S.spinBusy=false;
   syncUI();renderSpin();renderMini();renderTasks();
   if(pr.amount>0){
     vib([30,20,50]);sWin(pr.amount>=10);confetti(pr.amount>=10);
@@ -2633,7 +2671,6 @@ document.querySelectorAll("[data-toggle-pass]").forEach(b=>b.onclick=()=>{
   i.type=h?"text":"password";b.textContent=h?"HIDE":"SHOW";
 });
 
-// Safe Forgot Password: relies on Firebase Auth rate limiting + local 7-day cooldown (no public DB node attack!)
 $("forgotPassBtn").onclick=async()=>{
   const em=$("authEmail").value.trim().toLowerCase();
   if(!/^[a-zA-Z0-9._%+-]+@gmail\.com$/.test(em))return alertMsg("Enter your @gmail.com address above first.");
@@ -2676,7 +2713,6 @@ $("authForm").onsubmit=async(e)=>{
         S.reg=true;
         let cr;try{cr=await createUserWithEmailAndPassword(auth,em,pw)}catch(x){S.reg=false;throw x}
         const uid=cr.user.uid,dt=pkNow();
-        // Check device bonuses AFTER auth succeeds (protects deviceBonuses from public reads!)
         const bOn=S.cfg.general.signupBonusEnabled!==false,bA=bOn?Math.max(0,Number(S.cfg.general.signupBonusAmount??50)):0;
         let bOk=bOn&&bA>0&&!hasBCk();
         const [dbSn,srSn]=await Promise.all([
@@ -2716,7 +2752,6 @@ $("authForm").onsubmit=async(e)=>{
         S.reg=false;S.uid=uid;S.p=pd;S.lastProfileSyncAt=Date.now();
         await loadBootMini(true);
         syncUI();switchTab("home");
-        startCommWatcher();
         alertMsg(bOk?`Welcome! +${bA} PKR bonus added.`:"Account created successfully!");
       }else{
         await signInWithEmailAndPassword(auth,em,pw);
@@ -2730,7 +2765,7 @@ $("authForm").onsubmit=async(e)=>{
   });
 };
 
-// ===== SYNC UI, LOADERS, WITHDRAW, NAV =====
+// ===== SYNC UI, CACHED LOADERS & CURSOR PAGINATION =====
 const loadAcc=async(fc=false)=>{
   if(!S.uid||(!fc&&S.accOk))return;
   const s=await get(ref(db,`userAccounts/${S.uid}`)),l=[];
@@ -2738,43 +2773,79 @@ const loadAcc=async(fc=false)=>{
   S.acc=l;S.accOk=true;
   if(!S.confAcc&&l.length)S.confAcc=l[0].account;
 };
-const loadTeam=async(fl=false,fc=false,all=false)=>{
+
+// Team loader: mode = "preview" (10) | "first50" (50) | "more" (+50 cursor pagination)
+const loadTeam=async(mode="preview",fc=false)=>{
   if(!S.uid)return;
-  const stale=S.p&&Number(S.p.teamSize||0)>S.team.length&&!S.teamAll;
-  if(!fc&&!all&&!stale&&((fl&&S.teamFull)||(!fl&&S.teamOk)))return;
+  const curSize=Number(S.p?.teamSize||0);
+  if(!fc&&mode==="preview"&&!S.teamOk){
+    const ca=readCache(teamKey(S.uid),TEAM_CACHE_TTL);
+    if(ca&&Array.isArray(ca.list)&&Number(ca.cachedSize||0)>=curSize){
+      S.team=ca.list;S.teamAll=!!ca.all;S.teamCachedSize=Number(ca.cachedSize||0);
+      S.teamOldestTs=ca.oldestTs??null;S.teamOldestUid=ca.oldestUid??null;
+      S.teamFull=S.team.length>=TEAM_PAGE_SIZE||S.teamAll;S.teamOk=true;
+      return;
+    }
+  }
+  const stale=mode==="preview"&&curSize>S.teamCachedSize&&!S.teamAll;
+  if(!fc&&!stale&&mode==="preview"&&S.teamOk)return;
+  if(!fc&&mode==="first50"&&S.teamFull)return;
+  if(mode==="more"&&(S.teamAll||S.teamOldestTs===null))return;
+
   const base=ref(db,`userTeam/${S.uid}`);
   try{
-    let s,lim=fl?100:20;
-    if(all){
-      s=await get(base);
+    let s,lim=mode==="preview"?10:TEAM_PAGE_SIZE;
+    if(mode==="more"){
+      s=await get(query(base,orderByChild("createdAt"),endBefore(S.teamOldestTs,S.teamOldestUid||undefined),limitToLast(TEAM_PAGE_SIZE)));
     }else{
       s=await get(query(base,orderByChild("createdAt"),limitToLast(lim))).catch(()=>get(base));
     }
-    const l=[];
+    const batch=[];
     if(s?.exists()){
-      s.forEach(c=>{
-        const v=c.val();
-        if(v&&typeof v==="object")l.push({uid:c.key,...v});
-      });
-      l.sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
+      s.forEach(c=>{const v=c.val();if(v&&typeof v==="object")batch.push({uid:c.key,...v})});
+      batch.sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
     }
-    S.team=l;S.teamOk=true;
-    if(all){
-      S.teamAll=true;S.teamFull=true;
+    if(mode==="more"){
+      const seen=new Set(S.team.map(x=>x.uid));
+      let added=0;
+      batch.forEach(m=>{if(!seen.has(m.uid)){S.team.push(m);seen.add(m.uid);added++}});
+      S.team.sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
+      if(batch.length<TEAM_PAGE_SIZE||added===0)S.teamAll=true;
     }else{
-      S.teamFull=!!fl;
-      const ts=Number(S.p?.teamSize||0);
-      S.teamAll=l.length<lim||(ts>0&&l.length>=ts);
+      S.team=batch;
+      S.teamFull=mode==="first50";
+      S.teamAll=batch.length<lim||(curSize>0&&batch.length>=curSize);
     }
+    S.teamOldestTs=null;S.teamOldestUid=null;
+    S.team.forEach(m=>{
+      const ts=Number(m.createdAt||0);
+      if(S.teamOldestTs===null||ts<S.teamOldestTs||(ts===S.teamOldestTs&&m.uid<(S.teamOldestUid||""))){
+        S.teamOldestTs=ts;S.teamOldestUid=m.uid;
+      }
+    });
+    S.teamOk=true;
+    S.teamCachedSize=curSize;
+    saveTeamCache();
   }catch{
     alertMsg("Could not load team members. Please try again.");
   }
 };
+
+// Transactions loader with localStorage cache (10m TTL)
 const loadTx=async(fl=false,fc=false)=>{
-  if(!S.uid||(!fc&&((fl&&S.txFull)||(!fl&&S.txOk))))return;
+  if(!S.uid)return;
+  if(!fc&&!fl&&!S.txOk){
+    const ca=readCache(txKey(S.uid),TX_CACHE_TTL);
+    if(ca&&Array.isArray(ca.list)){
+      S.tx=ca.list;S.txFull=!!ca.full;S.txOk=true;
+      return;
+    }
+  }
+  if(!fc&&((fl&&S.txFull)||(!fl&&S.txOk)))return;
   const s=await get(query(ref(db,`userTransactions/${S.uid}`),limitToLast(fl?100:10))),l=[];
   if(s.exists()){s.forEach(c=>l.push({id:c.key,...c.val()}));l.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))}
   S.tx=l;S.txOk=true;if(fl)S.txFull=true;
+  saveTxCache();
 };
 
 function syncUI(){
@@ -2846,10 +2917,10 @@ function syncUI(){
     pr.appendChild(pf);fl.appendChild(ff);
   }
   const mh=$("teamMembersHeading");if(mh)mh.textContent=`Team Members (${ts})`;
-  const law=$("teamLoadAllWrap"),lst=$("teamShowingText");
-  if(law&&lst){
-    const more=!S.teamAll&&(ts>S.team.length||S.team.length>=100);
-    law.classList.toggle("hidden",!more);
+  const lmw=$("teamLoadMoreWrap"),lst=$("teamShowingText");
+  if(lmw&&lst){
+    const more=!S.teamAll&&S.teamOldestTs!==null&&ts>S.team.length;
+    lmw.classList.toggle("hidden",!more);
     if(more)lst.textContent=`Showing ${S.team.length} of ${Math.max(ts,S.team.length)} members`;
   }
   renderMini();
@@ -2878,27 +2949,28 @@ async function switchTab(tb){
   if(!S.uid)return;
   if(S.cfg.maintenance?.enabled)return showMaint();
   if(S.p?.banned)return showBan(S.p.banReason);
-  if((tb==="team"&&!S.teamOk)||(tb==="wallet"&&!S.txOk))await withL("Loading...",()=>tb==="team"?loadTeam():loadTx());
-  else if(tb==="team"&&S.p&&Number(S.p.teamSize||0)>S.team.length&&!S.teamAll)await withL("Loading...",()=>loadTeam(false,false,false));
-  if(tb==="home"||tb==="team"||tb==="wallet"){startCommWatcher();if(S.commBuf.size)scheduleCommFlush(400)}
+  if((tb==="team"&&!S.teamOk)||(tb==="wallet"&&!S.txOk))await withL("Loading...",()=>tb==="team"?loadTeam("preview"):loadTx());
+  else if(tb==="team"&&S.p&&Number(S.p.teamSize||0)>S.teamCachedSize&&!S.teamAll)await withL("Loading...",()=>loadTeam("preview",true));
+  if(tb==="team"||tb==="wallet")loadPendingComm(false,true);
   S.lastTab=tb;showV(`page-${tb}`);$("bottomNav").classList.remove("hidden");
   document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("active",n.dataset.tab===tb));
   syncUI();renderTasks();
 }
 
+// Withdrawal open uses 5-min cached daily check (fresh check still runs on Submit!)
 async function openWd(ft){
   if(ft)S.lastTab=ft;
   if(!S.accOk)await withL("Loading...",loadAcc);
-  // Always check fresh daily lock on withdrawal page open so Admin-cleared retries work immediately
   const dt=pkNow();
-  get(ref(db,`userDailyWithdrawals/${S.uid}/${dt.date}`)).then(sn=>{S.wdChk=dt.date;S.wdTd=sn.exists()}).catch(()=>{});
+  if(S.wdChk!==dt.date||Date.now()-S.wdChkAt>WD_CHECK_TTL){
+    get(ref(db,`userDailyWithdrawals/${S.uid}/${dt.date}`)).then(sn=>{S.wdChk=dt.date;S.wdChkAt=Date.now();S.wdTd=sn.exists()}).catch(()=>{});
+  }
   const ok=Number(S.p.totalSpins||0)>=10||Number(S.p.teamSize||0)>=1;
   $("wdUnlockBanner").classList.toggle("hidden",ok);
   if(!ok)$("wdUnlockBanner").innerHTML=`<span class="text-[#f4c842] shrink-0">${ICO.lock}</span><span>Complete <strong>${Math.max(0,10-Number(S.p.totalSpins||0))} more spin(s)</strong> or invite <strong>1 friend</strong> to unlock withdrawals.</span>`;
   showV("page-withdrawal");applyCfg();syncUI();
 }
 
-// Max 5 accounts + NO usedBankAccounts read (prevents phone enumeration!)
 $("addAccountForm").onsubmit=async(e)=>{
   e.preventDefault();if(S.busy)return;
   const nm=$("payerNameInput").value.trim(),ac=$("bankAccountInput").value.trim(),idn=$("idNoInput").value.trim();
@@ -2935,7 +3007,7 @@ $("withdrawSubmitBtn").onclick=async()=>{
   await withL("Submitting...",async()=>{
     try{
       const ex=(await get(ref(db,`userDailyWithdrawals/${S.uid}/${dt.date}`))).exists();
-      S.wdChk=dt.date;S.wdTd=ex;
+      S.wdChk=dt.date;S.wdChkAt=Date.now();S.wdTd=ex;
       if(ex)return alertMsg("Limit reached: 1 withdrawal per day.");
       const tk=push(ref(db,`userTransactions/${S.uid}`)).key,rk=push(ref(db,`withdrawRequests/${S.uid}`)).key,ao=S.acc.find(a=>a.account===S.confAcc),mt=ao?.bankCode||"JAZZCASH",nw=Date.now();
       const tx={type:"expense",title:`Withdraw (${mt})`,date:dt.date,time:dt.time,amount:tot,isCredit:false,icon:"W",status:"Pending",reqId:rk,createdAt:nw};
@@ -2948,7 +3020,7 @@ $("withdrawSubmitBtn").onclick=async()=>{
       u[`pendingWithdrawals/${rk}`]=rp;
       await update(ref(db),u);
       S.wdTd=true;S.p.balance=r2(Math.max(0,Number(S.p.balance||0)-tot));
-      if(S.txOk)S.tx.unshift({id:tk,...tx});
+      if(S.txOk){S.tx.unshift({id:tk,...tx});saveTxCache()}
       syncUI();
       $("wsAmount").textContent=`${S.selAmt} PKR`;
       $("wsBank").textContent=mt;
@@ -2980,7 +3052,7 @@ $("secretCodeForm").onsubmit=async(e)=>{
       addEarningPatch(u,rw,dt);
       await update(ref(db),u);
       applyLocalEarning(rw,dt);
-      if(S.txOk)S.tx.unshift({id:k,...tx});
+      if(S.txOk){S.tx.unshift({id:k,...tx});saveTxCache()}
       await creditComm(rw);
       syncUI();closeM("secretCodeModal");confetti(false);
       showTick("Code Redeemed!",`+${rw} PKR credited to your wallet!`,false);
@@ -3044,16 +3116,17 @@ $("pwaInstallBtn").onclick=async()=>{
   $("pwaInstallBtn").classList.add("hidden");$("pwaInstallBtn").classList.remove("inline-flex");
 };
 
-// Cooldown-guarded Refresh Buttons
+// Cooldown-guarded Refresh Buttons (always bypass caches)
 $("homeRefreshBtn").onclick=async()=>{
   btnCooldown($("homeRefreshBtn"),5000);
   let cm={tot:0,cnt:0};
   await withL("Refreshing...",async()=>{
-    await loadCfg(false);
+    await loadCfg(true);
     if(S.cfg.maintenance?.enabled)return showMaint();
     await fetchProfile(true);
     await loadBootMini(true);
-    cm=await loadPendingComm(true);
+    S.wdChkAt=0;
+    cm=await loadPendingComm(true,false);
     syncUI();renderSpin();renderCheckin();renderTasks();renderSponsors();
   });
   alertMsg(cm.tot>0?`+${fmt(cm.tot)} PKR team bonus (${cm.cnt}) added!`:"Updated!");
@@ -3061,14 +3134,14 @@ $("homeRefreshBtn").onclick=async()=>{
 $("walletRefreshBtn").onclick=async()=>{
   btnCooldown($("walletRefreshBtn"),4000);
   let cm={tot:0,cnt:0};
-  await withL("Refreshing...",async()=>{await fetchProfile(true);cm=await loadPendingComm(true);await loadTx(false,true);syncUI()});
+  await withL("Refreshing...",async()=>{
+    await fetchProfile(true);
+    S.wdChkAt=0;
+    cm=await loadPendingComm(true,false);
+    await loadTx(false,true);
+    syncUI();
+  });
   alertMsg(cm.tot>0?`+${fmt(cm.tot)} PKR team bonus (${cm.cnt}) added!`:"Wallet synced!");
-};
-if($("teamTabRefreshBtn"))$("teamTabRefreshBtn").onclick=async()=>{
-  btnCooldown($("teamTabRefreshBtn"),4000);
-  let cm={tot:0,cnt:0};
-  await withL("Refreshing...",async()=>{await fetchProfile(true);await loadTeam(!!S.teamFull,true,!!S.teamAll);cm=await loadPendingComm(true,false,false);syncUI()});
-  alertMsg(cm.tot>0?`+${fmt(cm.tot)} PKR team bonus (${cm.cnt}) added!`:"Team synced!");
 };
 $("adRefreshBtn").onclick=async()=>{btnCooldown($("adRefreshBtn"),4000);await openAdvertise(true);alertMsg("Campaigns updated!")};
 $("proRefreshBtn").onclick=async()=>{btnCooldown($("proRefreshBtn"),4000);await openPro(true);alertMsg("Pro status updated!")};
@@ -3101,9 +3174,9 @@ document.querySelectorAll("[data-open-modal]").forEach(e=>e.onclick=()=>openM(e.
 document.querySelectorAll("[data-close-modal]").forEach(e=>e.onclick=()=>closeM(e.dataset.closeModal));
 document.querySelectorAll("[data-open-withdrawal]").forEach(e=>e.onclick=()=>openWd(e.dataset.openWithdrawal));
 document.querySelectorAll("[data-open-withdraw-accounts]").forEach(e=>e.onclick=async()=>{S.lastTab=e.dataset.openWithdrawAccounts;if(!S.accOk)await withL("Loading...",()=>loadAcc(false));syncUI();openM("withdrawAccountModal")});
-$("teamMoreBtn").onclick=async()=>{await withL("Loading...",()=>loadTeam(true,false,!!S.teamAll));syncUI();showV("page-my-team")};
-$("loadAllTeamBtn").onclick=async()=>{btnCooldown($("loadAllTeamBtn"),4000);await withL("Loading all...",()=>loadTeam(true,true,true));syncUI();alertMsg(`Showing all ${S.team.length} members!`)};
-$("myTeamRefreshBtn").onclick=async()=>{btnCooldown($("myTeamRefreshBtn"),4000);let cm={tot:0,cnt:0};await withL("Refreshing...",async()=>{await fetchProfile(true);await loadTeam(true,true,!!S.teamAll);cm=await loadPendingComm(true);syncUI()});alertMsg(cm.tot>0?`+${fmt(cm.tot)} PKR team bonus (${cm.cnt}) added!`:"Team refreshed!")};
+$("teamMoreBtn").onclick=async()=>{await withL("Loading...",()=>loadTeam("first50",false));syncUI();showV("page-my-team")};
+$("loadMoreTeamBtn").onclick=async()=>{btnCooldown($("loadMoreTeamBtn"),3000);await withL("Loading 50 more...",()=>loadTeam("more",true));syncUI()};
+$("myTeamRefreshBtn").onclick=async()=>{btnCooldown($("myTeamRefreshBtn"),4000);let cm={tot:0,cnt:0};await withL("Refreshing...",async()=>{await fetchProfile(true);await loadTeam("first50",true);cm=await loadPendingComm(true,false);syncUI()});alertMsg(cm.tot>0?`+${fmt(cm.tot)} PKR team bonus (${cm.cnt}) added!`:"Team refreshed!")};
 $("walletMoreBtn").onclick=async()=>{await withL("Loading...",()=>loadTx(true,false));S.txFilter="all";document.querySelectorAll("[data-tx-filter]").forEach(x=>x.classList.toggle("active",x.dataset.txFilter==="all"));renderTx();showV("page-transactions")};
 $("txRefreshBtn").onclick=async()=>{btnCooldown($("txRefreshBtn"),4000);await withL("Refreshing...",()=>loadTx(true,true));renderTx()};
 $("mineTermsBtn").onclick=()=>{S.termsFrom="mine";showV("page-terms")};
@@ -3169,17 +3242,19 @@ document.querySelectorAll(".amt-pill").forEach(p=>p.onclick=()=>{
 });
 
 const logout=async()=>{
+  const oldUid=S.uid;
   stopAd();stopQT();clearAd();
   await withL("Logging out...",()=>signOut(auth));
-  if(S.commDeb){clearTimeout(S.commDeb);S.commDeb=null}
-  if(S.commRetryT){clearTimeout(S.commRetryT);S.commRetryT=null}
-  if(S.commUnsub){try{S.commUnsub()}catch{}S.commUnsub=null}
-  S.commBuf.clear();S.commDoneIds.clear();
+  if(oldUid){
+    [miniKey(oldUid),teamKey(oldUid),txKey(oldUid),spLogKey(oldUid),reqKey(oldUid,"ad"),reqKey(oldUid,"pro"),reqKey(oldUid,"viral")].forEach(dropCache);
+  }
+  S.commDoneIds.clear();
   S.uid=null;S.p=null;S.lastProfileSyncAt=0;S.commCheckedAt=0;S.commBusy=false;S.commPromise=null;S.pendingComms=[];
-  S.acc=[];S.accOk=false;S.team=[];S.teamOk=false;S.teamFull=false;S.teamAll=false;
+  S.acc=[];S.accOk=false;
+  S.team=[];S.teamOk=false;S.teamFull=false;S.teamAll=false;S.teamCachedSize=0;S.teamOldestTs=null;S.teamOldestUid=null;
   S.tx=[];S.txOk=false;S.txFull=false;S.spLogs=[];S.spLogsOk=false;
   S.adsOk=false;S.virOk=false;S.proOk=false;S.locks={ad:false,pro:false,viral:false};
-  S.wdChk="";S.wdTd=false;S.confAcc="";
+  S.wdChk="";S.wdChkAt=0;S.wdTd=false;S.confAcc="";
   showAuth();
 };
 $("logoutBtn").onclick=logout;
@@ -3201,7 +3276,8 @@ $("bannedLogoutBtn").onclick=logout;
       await loadBootMini(false);
       syncUI();renderSpin();renderCheckin();renderTasks();renderSponsors();
       switchTab("home");
-      startCommWatcher();
+      // One-time commission check after boot (non-blocking, zero WebSocket listeners!)
+      loadPendingComm(false,true);
       if(!chkAd())showNoticesIfAny();
     }else{
       S.uid=null;S.p=null;
